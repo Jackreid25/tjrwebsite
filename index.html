@@ -323,23 +323,31 @@
           </div>
         </div>
         <form class="contact-form reveal" id="contact-form">
+          <div data-fs-success class="form-success">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="12" cy="12" r="10" stroke="#22c55e" stroke-width="1.5"/><path d="M8 12l3 3 5-5" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>Message sent! We'll get back to you within 48 hours.</p>
+          </div>
+          <div data-fs-error class="form-error"></div>
           <div class="form-row">
             <div class="form-group">
               <label for="fname">First Name</label>
-              <input type="text" id="fname" name="fname" placeholder="John" required />
+              <input type="text" id="fname" name="fname" placeholder="John" required data-fs-field />
+              <p data-fs-error="fname" class="field-error"></p>
             </div>
             <div class="form-group">
               <label for="lname">Last Name</label>
-              <input type="text" id="lname" name="lname" placeholder="Doe" required />
+              <input type="text" id="lname" name="lname" placeholder="Doe" required data-fs-field />
+              <p data-fs-error="lname" class="field-error"></p>
             </div>
           </div>
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="you@company.com" required />
+            <input type="email" id="email" name="email" placeholder="you@company.com" required data-fs-field />
+            <p data-fs-error="email" class="field-error"></p>
           </div>
           <div class="form-group">
             <label for="service">Service Needed</label>
-            <select id="service" name="service">
+            <select id="service" name="service" data-fs-field>
               <option value="">Select a service...</option>
               <option>CAD Design &amp; Engineering</option>
               <option>Metal Fabrication</option>
@@ -352,12 +360,10 @@
           </div>
           <div class="form-group">
             <label for="message">Project Details</label>
-            <textarea id="message" name="message" rows="5" placeholder="Describe your project — dimensions, materials, timeline, anything that helps us understand what you need." required></textarea>
+            <textarea id="message" name="message" rows="5" placeholder="Describe your project — dimensions, materials, timeline, anything that helps us understand what you need." required data-fs-field></textarea>
+            <p data-fs-error="message" class="field-error"></p>
           </div>
-          <button type="submit" class="btn-primary btn-submit">
-            <span class="btn-text">Send Message</span>
-            <span class="btn-sending" style="display:none">Sending...</span>
-          </button>
+          <button type="submit" class="btn-primary btn-submit" data-fs-submit-btn>Send Message</button>
           <p class="form-note">We respond within 48 hours, typically much faster.</p>
         </form>
       </div>
@@ -403,5 +409,10 @@
   </footer>
 
   <script src="script.js"></script>
+  <script>
+    window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+    formspree('initForm', { formElement: '#contact-form', formId: 'mlgvbprq' });
+  </script>
+  <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
 </body>
 </html>

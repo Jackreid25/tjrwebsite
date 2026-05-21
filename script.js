@@ -77,37 +77,6 @@ const statObs = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.stat-num').forEach(el => statObs.observe(el));
 
-// ---- Contact form ----
-const form = document.getElementById('contact-form');
-if (form) {
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-
-    const btnText    = form.querySelector('.btn-text');
-    const btnSending = form.querySelector('.btn-sending');
-    const btn        = form.querySelector('.btn-submit');
-
-    btnText.style.display    = 'none';
-    btnSending.style.display = 'inline';
-    btn.disabled = true;
-
-    // Simulate submission (replace with real endpoint or Formspree action)
-    setTimeout(() => {
-      btnSending.style.display = 'none';
-      btnText.textContent = 'Message Sent!';
-      btnText.style.display = 'inline';
-      form.classList.add('success');
-      form.reset();
-
-      setTimeout(() => {
-        btnText.textContent = 'Send Message';
-        form.classList.remove('success');
-        btn.disabled = false;
-      }, 4000);
-    }, 1200);
-  });
-}
-
 // ---- Footer year ----
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
