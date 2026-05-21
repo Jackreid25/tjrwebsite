@@ -917,8 +917,7 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.15; }
   color: #86efac;
 }
 
-[data-fs-success][style*="block"],
-[data-fs-success]:not([style*="none"]):not([hidden]) { display: flex; }
+[data-fs-success][style*="block"] { display: flex; }
 
 [data-fs-error]:not(:empty) {
   background: rgba(239,68,68,0.1);
