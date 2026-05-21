@@ -288,6 +288,7 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.15; }
   position: absolute;
   inset: 0;
   z-index: 0;
+  background: var(--bg); /* fills letterbox areas when image uses contain */
 }
 
 .hero-img {
@@ -295,6 +296,14 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.15; }
   height: 100%;
   object-fit: cover;
   object-position: center;
+}
+
+/* Desktop: portrait image in landscape viewport — contain shows the full
+   photo; dark letterbox margins blend into the site background seamlessly */
+@media (min-width: 769px) {
+  .hero-img {
+    object-fit: contain;
+  }
 }
 
 .hero-overlay {
