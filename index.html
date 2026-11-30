@@ -3,305 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TJR Enterprises — Custom Design & Fabrication</title>
+  <title>TJR Enterprises — Fabrication · Design · AI Innovation</title>
+  <meta name="description" content="TJR Enterprises: custom metal fabrication, CAD and artistic design, and practical AI innovation, all under one roof." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    // Old single-page links (tjrenterprises.com/#work etc.) now live on the Fabrication page
+    (function () {
+      var moved = ['#services', '#work', '#about', '#home'];
+      if (moved.indexOf(location.hash) !== -1) {
+        location.replace('fabrication.html' + (location.hash === '#home' ? '' : location.hash));
+      }
+    })();
+  </script>
 </head>
-<body>
+<body class="theme-fab">
 
   <!-- NAV -->
   <header id="site-header">
     <nav class="nav-inner">
-      <a href="#home" class="nav-logo">
+      <a href="index.html" class="nav-logo" aria-current="page">
         <img src="Adobe Express - file.png" alt="TJR Enterprises" class="nav-logo-img" />
         <span>TJR Enterprises</span>
       </a>
       <ul class="nav-links">
-        <li><a href="#services">Services</a></li>
-        <li><a href="#work">Work</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+        <li><a href="fabrication.html" class="theme-fab">Fabrication</a></li>
+        <li><a href="design.html" class="theme-design">Design</a></li>
+        <li><a href="ai.html" class="theme-ai">AI Innovation</a></li>
       </ul>
       <a href="#contact" class="nav-cta">Get a Quote</a>
-      <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </nav>
     <div class="nav-mobile" id="nav-mobile">
       <ul>
-        <li><a href="#services">Services</a></li>
-        <li><a href="#work">Work</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+        <li><a href="fabrication.html" class="theme-fab">Fabrication</a></li>
+        <li><a href="design.html" class="theme-design">Design</a></li>
+        <li><a href="ai.html" class="theme-ai">AI Innovation</a></li>
         <li><a href="#contact" class="mobile-cta">Get a Quote</a></li>
       </ul>
     </div>
   </header>
 
-  <!-- HERO -->
-  <section id="home" class="hero">
-    <div class="hero-bg">
-      <img src="IMG_4925.jpeg" alt="TJR Fabrication" class="hero-img" />
-      <div class="hero-overlay"></div>
-    </div>
-    <div class="hero-content">
-      <p class="hero-eyebrow reveal">Custom Design &amp; Fabrication</p>
-      <h1 class="hero-headline reveal">Built<br/><span class="accent">to Last.</span></h1>
-      <p class="hero-sub reveal">From concept to creation — precision CAD engineering, expert metalwork, and flawless finishing on every project.</p>
-      <div class="hero-actions reveal">
-        <a href="#work" class="btn-primary">View Our Work</a>
-        <a href="#contact" class="btn-ghost">Get a Quote</a>
+  <!-- HOME HERO: THE THREE FOLDS -->
+  <section id="home" class="home-hero">
+    <div class="container">
+      <div class="home-intro">
+        <p class="eyebrow reveal">TJR Enterprises</p>
+        <h1 class="reveal"><span class="w-design">Design.</span> <span class="w-fab">Build.</span><br/><span class="w-ai">Innovate.</span></h1>
+        <p class="reveal">Three disciplines under one roof. We fabricate in metal, design in CAD and by hand, and build practical AI tools. Pick where you want to start.</p>
       </div>
-    </div>
-    <div class="hero-scroll-hint">
-      <span>Scroll</span>
-      <div class="scroll-line"></div>
+
+      <div class="triptych">
+        <!-- 01 FABRICATION -->
+        <a href="fabrication.html" class="fold theme-fab reveal">
+          <div class="fold-bg"><img src="IMG_4925.jpeg" alt="" /></div>
+          <span class="fold-num">01</span>
+          <div class="fold-body">
+            <div class="fold-icon">
+              <svg viewBox="0 0 48 48" fill="none"><rect x="6" y="20" width="36" height="8" rx="2" stroke="currentColor" stroke-width="2.5"/><path d="M12 20V12M24 20V8M36 20V14M12 28V36M24 28V40M36 28V34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </div>
+            <h2>Fabrication</h2>
+            <p>Custom metalwork built to last: cutting, welding, forming and finishing, all done in-house.</p>
+            <ul class="fold-list">
+              <li>Metal Fabrication</li><li>Signage</li><li>Automotive</li><li>Powder Coating</li><li>Repair</li>
+            </ul>
+            <span class="fold-link">Explore Fabrication
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- 02 DESIGN -->
+        <a href="design.html" class="fold theme-design reveal">
+          <div class="fold-bg blueprint-grid">
+            <svg class="art-blueprint" viewBox="0 0 600 420" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M120 300V120H200V240H440V300Z"/>
+              <circle cx="160" cy="160" r="18"/><circle cx="395" cy="270" r="13"/>
+              <path d="M132 160H188M160 132V188M374 270H416M395 249V291" stroke-dasharray="6 4" stroke-width="1"/>
+              <path d="M120 312V352M440 312V352M120 340H440" stroke-width="1"/>
+              <path d="M120 340l12-4v8zM440 340l-12-4v8z" fill="currentColor" stroke="none"/>
+              <text x="252" y="332">320.00</text>
+              <path d="M108 120H68M108 300H68M80 120V300" stroke-width="1"/>
+              <path d="M80 120l-4 12h8zM80 300l-4-12h8z" fill="currentColor" stroke="none"/>
+              <text x="44" y="216" transform="rotate(-90 60 212)">180.00</text>
+              <path d="M200 120C250 60 330 50 370 90S430 170 480 140 540 70 560 90" stroke-dasharray="2 5"/>
+              <text x="472" y="72">R 42</text>
+              <rect x="458" y="370" width="130" height="40" stroke-width="1"/>
+              <path d="M458 386H588M520 370V410" stroke-width="1"/>
+              <text x="466" y="382">TJR</text><text x="528" y="382">REV B</text>
+            </svg>
+          </div>
+          <span class="fold-num">02</span>
+          <div class="fold-body">
+            <div class="fold-icon">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M24 6L8 40M24 6L40 40M14 28H34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="6" r="3" stroke="currentColor" stroke-width="2.5"/></svg>
+            </div>
+            <h2>Design</h2>
+            <p>Precision CAD engineering and artistic design. From technical drawings to one-of-a-kind pieces.</p>
+            <ul class="fold-list">
+              <li>3D CAD</li><li>Technical Drawings</li><li>Artistic Design</li><li>Vector / DXF</li><li>Renders</li>
+            </ul>
+            <span class="fold-link">Explore Design
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- 03 AI INNOVATION -->
+        <a href="ai.html" class="fold theme-ai reveal">
+          <div class="fold-bg ai-glow">
+            <svg class="art-network" viewBox="0 0 600 420" fill="none" aria-hidden="true"><path class="net-edges" d="M110 90L300 60M110 90L300 135M110 90L300 210M110 90L300 285M110 90L300 360M110 170L300 60M110 170L300 135M110 170L300 210M110 170L300 285M110 170L300 360M110 250L300 60M110 250L300 135M110 250L300 210M110 250L300 285M110 250L300 360M110 330L300 60M110 330L300 135M110 330L300 210M110 330L300 285M110 330L300 360M300 60L490 120M300 60L490 210M300 60L490 300M300 135L490 120M300 135L490 210M300 135L490 300M300 210L490 120M300 210L490 210M300 210L490 300M300 285L490 120M300 285L490 210M300 285L490 300M300 360L490 120M300 360L490 210M300 360L490 300" stroke="currentColor" stroke-width="1"/><circle class="net-node" style="--d:0.00s" cx="110" cy="90" r="9"/><circle class="net-node" style="--d:0.37s" cx="110" cy="170" r="9"/><circle class="net-node" style="--d:0.74s" cx="110" cy="250" r="9"/><circle class="net-node" style="--d:1.11s" cx="110" cy="330" r="9"/><circle class="net-node" style="--d:1.48s" cx="300" cy="60" r="9"/><circle class="net-node" style="--d:1.85s" cx="300" cy="135" r="9"/><circle class="net-node" style="--d:2.22s" cx="300" cy="210" r="9"/><circle class="net-node" style="--d:0.19s" cx="300" cy="285" r="9"/><circle class="net-node" style="--d:0.56s" cx="300" cy="360" r="9"/><circle class="net-node" style="--d:0.93s" cx="490" cy="120" r="9"/><circle class="net-node" style="--d:1.30s" cx="490" cy="210" r="9"/><circle class="net-node" style="--d:1.67s" cx="490" cy="300" r="9"/></svg>
+          </div>
+          <span class="fold-num">03</span>
+          <div class="fold-body">
+            <div class="fold-icon">
+              <svg viewBox="0 0 48 48" fill="none"><rect x="12" y="12" width="24" height="24" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M18 6v6M30 6v6M18 36v6M30 36v6M6 18h6M6 30h6M36 18h6M36 30h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="4" stroke="currentColor" stroke-width="2.5"/></svg>
+            </div>
+            <h2>AI Innovation</h2>
+            <p>Practical AI that does real work: custom agents, automation and machine-learning systems.</p>
+            <ul class="fold-list">
+              <li>AI Agents</li><li>Automation</li><li>Machine Learning</li><li>Data Pipelines</li><li>Consulting</li>
+            </ul>
+            <span class="fold-link">Explore AI Innovation
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- MARQUEE STRIP -->
-  <div class="marquee-strip">
-    <div class="marquee-track">
-      <span>CAD Design</span><span class="sep">·</span>
-      <span>Metal Fabrication</span><span class="sep">·</span>
-      <span>Custom Signage</span><span class="sep">·</span>
-      <span>Automotive Accessories</span><span class="sep">·</span>
-      <span>Powder Coating</span><span class="sep">·</span>
-      <span>Precision Engineering</span><span class="sep">·</span>
-      <span>CAD Design</span><span class="sep">·</span>
-      <span>Metal Fabrication</span><span class="sep">·</span>
-      <span>Custom Signage</span><span class="sep">·</span>
-      <span>Automotive Accessories</span><span class="sep">·</span>
-      <span>Powder Coating</span><span class="sep">·</span>
-      <span>Precision Engineering</span><span class="sep">·</span>
-    </div>
-  </div>
-
-  <!-- SERVICES -->
-  <section id="services" class="section services-section">
+  <!-- HOW THEY CONNECT -->
+  <section class="section pipeline-section">
     <div class="container">
       <div class="section-header reveal">
-        <p class="eyebrow">What We Do</p>
-        <h2>End-to-end fabrication,<br/>start to finish.</h2>
+        <p class="eyebrow">One Studio</p>
+        <h2>Concept to creation,<br/>without the hand-offs.</h2>
       </div>
-      <div class="services-grid">
-        <div class="service-card reveal">
-          <div class="service-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 42L14 34M14 34L26 22M14 34L10 38M26 22L36 12M26 22L30 18M42 6L36 12M36 12L32 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="10" r="4" stroke="currentColor" stroke-width="2.5"/><circle cx="10" cy="38" r="4" stroke="currentColor" stroke-width="2.5"/></svg>
-          </div>
-          <h3>CAD Design &amp; Engineering</h3>
-          <p>Precise 3D models and technical drawings for every project. We turn your ideas into production-ready designs with tight tolerances and full documentation.</p>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="36" height="8" rx="2" stroke="currentColor" stroke-width="2.5"/><path d="M12 20V12M24 20V8M36 20V14M12 28V36M24 28V40M36 28V34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-          </div>
-          <h3>Metal Fabrication</h3>
-          <p>Cutting, welding, bending, and forming — we work with steel, aluminum, and stainless to build structures that hold up under real-world conditions.</p>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="12" width="32" height="24" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M8 18H40M16 12V8M32 12V8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M16 26H24M16 32H32" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-          </div>
-          <h3>Custom Signage</h3>
-          <p>Commercial-grade signs engineered for longevity — dimensional letters, pylon signs, backlit panels, and architectural signage built to make an impression.</p>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 34C6 34 10 30 18 30C26 30 22 38 30 38C38 38 42 34 42 34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M6 14H42M10 14V10H38V14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="22" r="3" stroke="currentColor" stroke-width="2.5"/><circle cx="34" cy="22" r="3" stroke="currentColor" stroke-width="2.5"/></svg>
-          </div>
-          <h3>Automotive &amp; Truck Accessories</h3>
-          <p>Custom grill guards, bumpers, bed racks, and skid plates — designed and fabricated to fit your specific vehicle with a factory-quality finish.</p>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="2.5"/><path d="M24 8V4M24 44V40M8 24H4M44 24H40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M16 16L12 12M36 36L32 32M32 16L36 12M12 36L16 32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </div>
-          <h3>Finishing &amp; Coating</h3>
-          <p>Powder coating, paint, brushed and polished finishes — we handle the final step so your piece arrives looking exactly how you envisioned it.</p>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 38L8 40M10 38L22 26M38 10L40 8M38 10L26 22M22 26L26 22M22 26L20 30L18 28L22 26ZM26 22L30 20L28 18L26 22Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="36" r="4" stroke="currentColor" stroke-width="2.5"/><circle cx="36" cy="12" r="4" stroke="currentColor" stroke-width="2.5"/></svg>
-          </div>
-          <h3>Repair &amp; Restoration</h3>
-          <p>Structural repairs, rebuilds, and custom modifications. We bring worn-down or broken fabricated parts back to life — or better than before.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- STATS BAR -->
-  <div class="stats-bar">
-    <div class="container">
-      <div class="stats-grid">
-        <div class="stat reveal">
-          <span class="stat-num" data-target="50">0</span><span class="stat-plus">+</span>
-          <p>Projects Completed</p>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat reveal">
-          <span class="stat-num" data-target="100">0</span><span class="stat-plus">%</span>
-          <p>In-house Fabrication</p>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat reveal">
-          <span class="stat-num" data-target="5">0</span><span class="stat-plus">+</span>
-          <p>Years Experience</p>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat reveal">
-          <span class="stat-num" data-target="48">0</span><span class="stat-plus">hr</span>
-          <p>Avg Turnaround Quote</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WORK / PORTFOLIO -->
-  <section id="work" class="section work-section">
-    <div class="container">
-      <div class="section-header reveal">
-        <p class="eyebrow">Portfolio</p>
-        <h2>Our Work</h2>
-      </div>
-      <div class="work-grid">
-        <div class="work-item work-item--large reveal">
-          <div class="work-img-wrap">
-            <img src="IMG_4925.jpeg" alt="Featured Fabrication Project" />
-            <div class="work-overlay">
-              <span class="work-tag">Fabrication</span>
-              <h3>Custom Build</h3>
-              <p>Precision-engineered to spec, built to outlast.</p>
-            </div>
-          </div>
-        </div>
-        <div class="work-item reveal">
-          <div class="work-img-wrap">
-            <img src="IMG_4380.jpg" alt="Custom Project" />
-            <div class="work-overlay">
-              <span class="work-tag">Custom</span>
-              <h3>Detail Work</h3>
-              <p>Every weld, every cut, done right.</p>
-            </div>
-          </div>
-        </div>
-        <div class="work-item reveal work-item--placeholder">
-          <div class="work-img-wrap placeholder-wrap">
-            <div class="placeholder-content">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="10" width="36" height="28" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="20" r="4" stroke="currentColor" stroke-width="2"/><path d="M6 30L16 22L24 30L32 24L42 32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <span>More Projects Coming Soon</span>
-            </div>
-            <div class="work-overlay">
-              <span class="work-tag">Signage</span>
-              <h3>Custom Pylon Sign</h3>
-              <p>Commercial-grade outdoor signage.</p>
-            </div>
-          </div>
-        </div>
-        <div class="work-item reveal work-item--placeholder">
-          <div class="work-img-wrap placeholder-wrap">
-            <div class="placeholder-content">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 34C6 34 10 30 18 30C26 30 22 38 30 38C38 38 42 34 42 34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 14H42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="22" r="3" stroke="currentColor" stroke-width="2"/><circle cx="34" cy="22" r="3" stroke="currentColor" stroke-width="2"/></svg>
-              <span>More Projects Coming Soon</span>
-            </div>
-            <div class="work-overlay">
-              <span class="work-tag">Automotive</span>
-              <h3>Grill Guard</h3>
-              <p>Custom-fit, heavy-duty protection.</p>
-            </div>
-          </div>
-        </div>
-        <div class="work-item reveal work-item--placeholder">
-          <div class="work-img-wrap placeholder-wrap">
-            <div class="placeholder-content">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="12" width="32" height="24" rx="3" stroke="currentColor" stroke-width="2"/><path d="M16 26H24M16 32H32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <span>More Projects Coming Soon</span>
-            </div>
-            <div class="work-overlay">
-              <span class="work-tag">Signage</span>
-              <h3>Fabricated Sign</h3>
-              <p>Intricate dimensional letters.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="work-cta reveal">
-        <a href="#contact" class="btn-primary">Start Your Project</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="about" class="section about-section">
-    <div class="container">
-      <div class="about-grid">
-        <div class="about-img-col reveal">
-          <div class="about-img-wrap">
-            <img src="IMG_4380.jpg" alt="TJR Enterprises Shop" />
-            <div class="about-img-badge">
-              <span>Est.</span>
-              <strong>2019</strong>
-            </div>
-          </div>
-        </div>
-        <div class="about-text-col reveal">
-          <p class="eyebrow">About Us</p>
-          <h2>Small shop.<br/>Big capabilities.</h2>
-          <p>TJR Enterprises is a small-scale design and fabrication company built on the belief that quality shouldn't come at enterprise prices. We work directly with clients — no middlemen, no outsourcing — to deliver custom fabricated pieces that are built right the first time.</p>
-          <p>From the initial sketch to the final coat, we handle every step in-house. Our process starts with precision CAD engineering to ensure a perfect fit, moves into expert metalwork and fabrication, and ends with professional finishing that makes your piece look as good as it performs.</p>
-          <div class="about-values">
-            <div class="value-item">
-              <div class="value-dot"></div>
-              <span>Precision-first engineering</span>
-            </div>
-            <div class="value-item">
-              <div class="value-dot"></div>
-              <span>100% in-house production</span>
-            </div>
-            <div class="value-item">
-              <div class="value-dot"></div>
-              <span>Direct client collaboration</span>
-            </div>
-          </div>
-          <a href="#contact" class="btn-primary">Work With Us</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROCESS -->
-  <section class="section process-section">
-    <div class="container">
-      <div class="section-header reveal">
-        <p class="eyebrow">How It Works</p>
-        <h2>From idea to reality,<br/>in four steps.</h2>
-      </div>
-      <div class="process-steps">
-        <div class="process-step reveal">
+      <div class="pipeline">
+        <div class="pipe-step theme-design reveal">
           <div class="step-num">01</div>
-          <h3>Consultation</h3>
-          <p>Tell us what you need. We'll discuss scope, materials, timeline, and budget to make sure we're aligned before anything moves forward.</p>
+          <h3><span>Design</span> it</h3>
+          <p>Your idea becomes a precise CAD model or a finished piece of artwork that you review and approve before anything gets cut.</p>
         </div>
-        <div class="process-connector"></div>
-        <div class="process-step reveal">
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step theme-fab reveal">
           <div class="step-num">02</div>
-          <h3>CAD Design</h3>
-          <p>We build a precise 3D model of your project. You get to review and approve before fabrication begins — no surprises.</p>
+          <h3><span>Build</span> it</h3>
+          <p>The same team takes the approved design straight to the shop floor. Nothing is lost in translation between designer and fabricator.</p>
         </div>
-        <div class="process-connector"></div>
-        <div class="process-step reveal">
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step theme-ai reveal">
           <div class="step-num">03</div>
-          <h3>Fabrication</h3>
-          <p>Metal is cut, formed, and welded to spec. Every joint, every measurement, every detail matches the approved design.</p>
-        </div>
-        <div class="process-connector"></div>
-        <div class="process-step reveal">
-          <div class="step-num">04</div>
-          <h3>Finishing &amp; Delivery</h3>
-          <p>Powder coating, paint, or polishing — your piece leaves the shop looking exactly how you envisioned it, ready to install.</p>
+          <h3><span>Accelerate</span> it</h3>
+          <p>AI tools speed up quoting, design iteration and day-to-day operations, for our work and for yours.</p>
         </div>
       </div>
     </div>
@@ -349,12 +210,23 @@
             <label for="service">Service Needed</label>
             <select id="service" name="service" data-fs-field>
               <option value="">Select a service...</option>
-              <option>CAD Design &amp; Engineering</option>
-              <option>Metal Fabrication</option>
-              <option>Custom Signage</option>
-              <option>Automotive Accessories</option>
-              <option>Finishing &amp; Coating</option>
-              <option>Repair &amp; Restoration</option>
+              <optgroup label="Fabrication">
+                <option>Metal Fabrication</option>
+                <option>Custom Signage</option>
+                <option>Automotive Accessories</option>
+                <option>Finishing &amp; Coating</option>
+                <option>Repair &amp; Restoration</option>
+              </optgroup>
+              <optgroup label="Design">
+                <option>CAD Design &amp; Engineering</option>
+                <option>Artistic / Decorative Design</option>
+                <option>Logo &amp; Vector Art for Cutting</option>
+              </optgroup>
+              <optgroup label="AI Innovation">
+                <option>AI Agents &amp; Automation</option>
+                <option>Machine Learning &amp; Data</option>
+                <option>AI Consulting</option>
+              </optgroup>
               <option>Other</option>
             </select>
           </div>
@@ -375,27 +247,26 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="#home" class="footer-logo">
+          <a href="index.html" class="footer-logo">
             <img src="Adobe Express - file.png" alt="TJR Enterprises" />
             <span>TJR Enterprises</span>
           </a>
-          <p>Custom design &amp; fabrication.<br/>Built right, the first time.</p>
+          <p>Fabrication, design &amp; AI innovation.<br/>Built right, the first time.</p>
         </div>
         <div class="footer-links-col">
-          <p class="footer-col-title">Services</p>
+          <p class="footer-col-title">Divisions</p>
           <ul>
-            <li><a href="#services">CAD Design</a></li>
-            <li><a href="#services">Metal Fabrication</a></li>
-            <li><a href="#services">Custom Signage</a></li>
-            <li><a href="#services">Automotive</a></li>
-            <li><a href="#services">Finishing</a></li>
+            <li><a href="fabrication.html">Fabrication</a></li>
+            <li><a href="design.html">Design</a></li>
+            <li><a href="ai.html">AI Innovation</a></li>
           </ul>
         </div>
         <div class="footer-links-col">
           <p class="footer-col-title">Company</p>
           <ul>
-            <li><a href="#work">Our Work</a></li>
-            <li><a href="#about">About</a></li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="fabrication.html#work">Our Work</a></li>
+            <li><a href="fabrication.html#about">About</a></li>
             <li><a href="#contact">Contact</a></li>
             <li><a href="mailto:contact@tjrenterprises.com">Email Us</a></li>
           </ul>
