@@ -1,283 +1,996 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TJR Enterprises — Fabrication · Design · AI Innovation</title>
-  <meta name="description" content="TJR Enterprises: custom metal fabrication, CAD and artistic design, and practical AI innovation, all under one roof." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <script>
-    // Old single-page links (tjrenterprises.com/#work etc.) now live on the Fabrication page
-    (function () {
-      var moved = ['#services', '#work', '#about', '#home'];
-      if (moved.indexOf(location.hash) !== -1) {
-        location.replace('fabrication.html' + (location.hash === '#home' ? '' : location.hash));
-      }
-    })();
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TJR Enterprises: Fabrication, Design and AI</title>
+<meta name="description" content="TJR Enterprises is a fabrication shop, a design studio and an AI practice under one name: custom metalwork and signs, CAD and artistic design, and practical AI.">
+<link rel="icon" type="image/png" href="Adobe%20Express%20-%20file.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Architects+Daughter&family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one company, three materials. Steel (cut, welded, lit), paper (sketched over construction lines), board (assembled by agents).
+   Hard edges only: flat fills, solid hairlines, no blur. Every buildable element carries --p (0..1); CSS draws, JS feeds progress. */
+:root{
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --hand:"Architects Daughter","Segoe Print",cursive;
+  --led:#FF4B33; --hot:#FFB23E; --blue:#8DB9DF;
+  --a-layout:#49E0FF; --a-copy:#FF9D4D; --a-qa:#B7FF6A;
+  --k:1; color-scheme:light;
+}
+.mat-plain{--bg:#FFFFFF;--ink:#000000;--mute:#3C3F42;--line:#000000;--acc:#D42A1C;background:var(--bg);color:var(--ink)}
+.mat-steel{--bg:#0D0E10;--ink:#F4F5F6;--mute:#B4B9BF;--line:#43474D;--acc:#FF4B33;background:var(--bg);color:var(--ink)}
+.mat-paper{--bg:#F6F6F1;--ink:#0C0E10;--mute:#41464C;--line:#0C0E10;--acc:#D42A1C;color:var(--ink);
+  background:linear-gradient(#DCE6EE 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#DCE6EE 1px,transparent 1px) 0 0/24px 24px,var(--bg)}
+.mat-board{--bg:#121038;--ink:#F2F3FF;--mute:#B5B6E6;--line:#3D3A86;--acc:#49E0FF;--mx:-999px;--my:-999px;color:var(--ink);
+  background:radial-gradient(#3D3A86 1px,transparent 1.5px) 0 0/20px 20px,
+             radial-gradient(circle at var(--mx) var(--my),transparent 0 96px,var(--bg) 150px),
+             radial-gradient(#49E0FF 2.2px,transparent 2.7px) 0 0/20px 20px,var(--bg)}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 1.06rem/1.5 var(--body)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+.defs{position:absolute;width:0;height:0}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.5rem clamp(1rem,4vw,2.5rem);background:var(--bg);border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:900 1.4rem/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.brand svg{width:30px;height:36px}
+.nav ul{display:flex;gap:.2rem;margin-left:auto;flex-wrap:wrap}
+.nav li a{display:block;padding:.4rem .8rem;text-decoration:none;font:600 .95rem var(--body)}
+.nav li a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.nav li a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.tools{display:flex;gap:.4rem}
+.tools button{background:none;border:1px solid var(--ink);padding:.35rem .65rem;font:500 .8rem var(--mono)}
+.tools button:hover{background:var(--ink);color:var(--bg)}
+
+/* ---------- shared layout ---------- */
+.view{display:none;overflow-x:clip}
+.view.on{display:block}
+.sec{padding:clamp(3rem,7vw,5.5rem) clamp(1.25rem,5vw,3.5rem);max-width:1280px;margin:0 auto;position:relative}
+.hero{padding-top:clamp(2rem,5vw,3.5rem)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:center}
+.stack{display:flex;flex-direction:column;gap:1.4rem;align-items:flex-start;min-width:0}
+.h1{font:900 clamp(3.4rem,10vw,8.4rem)/.88 var(--display);text-transform:uppercase;text-wrap:balance}
+.h2{font:900 clamp(2.4rem,6vw,4.8rem)/.9 var(--display);text-transform:uppercase;text-wrap:balance;margin-bottom:2.2rem}
+.ln{display:block}
+.lede{max-width:33rem;font-size:1.22rem;line-height:1.42}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;padding:.85rem 1.35rem;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 1rem var(--body);text-decoration:none}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.ph{display:grid;place-items:center;text-align:center;padding:1rem;font:500 .82rem/1.4 var(--mono);color:var(--mute);background:repeating-linear-gradient(135deg,transparent 0 9px,var(--line) 9px 10px);border:1px solid var(--ink)}
+.mail{font:500 1.02rem var(--mono)}
+.foot{padding:1.4rem clamp(1.25rem,5vw,3.5rem) 5rem;font:500 .82rem var(--mono);color:var(--mute);border-top:1px solid var(--line)}
+.svc{display:flex;flex-direction:column;font-weight:500}
+.svc li{padding:.5rem 0;border-top:1px solid var(--line)}
+.svc li:last-child{border-bottom:1px solid var(--line)}
+
+/* ---------- build primitives ---------- */
+[data-b]{--p:1;--e:1}
+[data-b="fade"]{opacity:var(--p)}
+
+/* paper: sketched over construction lines */
+.rule{display:block;height:1.5px;background:var(--blue);margin-inline:-2%;transform:scaleX(var(--p));transform-origin:left}
+.sk-ln{position:relative;color:transparent}
+.gl{position:absolute;left:-2.5%;right:-5%;top:.1em;bottom:.07em;border:solid var(--blue);border-width:1.5px 0;transform:scaleX(clamp(0,var(--p)*5,1));transform-origin:left;pointer-events:none}
+.o{position:absolute;inset:0;-webkit-text-stroke:1.3px var(--ink);filter:url(#rough);clip-path:inset(-30% calc((1 - clamp(0,(var(--p) - .08)*2.4,1))*100%) -30% -6%)}
+.o::after{content:attr(data-text);position:absolute;inset:0;-webkit-text-stroke:.9px var(--ink);filter:url(#rough2);opacity:.8}
+.f{position:relative;display:block;color:var(--ink);clip-path:inset(-30% calc((1 - clamp(0,(var(--p) - .5)*2,1))*100%) -30% -6%)}
+[data-b="write"]{clip-path:inset(-10% calc((1 - var(--p))*100%) -10% -2%)}
+.dim{display:flex;align-items:center;gap:.6rem;width:100%;color:var(--acc);font:500 .82rem var(--mono);opacity:min(1,var(--p)*5)}
+.dim::before,.dim::after{content:"";width:1.5px;height:15px;background:currentColor;transform:rotate(45deg)}
+.dim i{flex:1;height:1.5px;background:currentColor;transform:scaleX(var(--p))}
+.dim i:first-child{transform-origin:right}.dim i:last-child{transform-origin:left}
+.dim b{font-weight:500;font-variant-numeric:tabular-nums}
+.sk{width:100%;height:auto;display:block;overflow:visible;filter:url(#boil)}
+.sk .s{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sk .s.c{stroke:var(--blue);stroke-width:1.4}
+.sk .s.r{stroke:var(--acc);stroke-width:1.4}
+.sk text,.mark text{font:400 15px var(--hand);fill:var(--acc);opacity:clamp(0,var(--p)*6 - 5,1)}
+.mark text{font-size:26px}
+.sk .hatch{opacity:clamp(0,var(--p)*6 - 5,1)}
+
+/* steel: stock, cut, weld, coat */
+[data-b="plate"]{opacity:min(1,var(--p)*3);transform:translateY(calc((1 - var(--e))*-22px))}
+[data-b="cut"]{clip-path:inset(-25% calc((1 - var(--p))*100%) -25% -5%)}
+[data-b="cut"].is-active{color:var(--hot)}
+[data-b="cut"].is-done{transition:color 1s}
+.led{color:#000;-webkit-text-stroke:1.5px #5A5F66}
+.led.is-active{-webkit-text-stroke:0}
+.is-built .led{color:var(--led);-webkit-text-stroke:0;text-shadow:0 0 5px #ff4b33,0 0 26px #ff4b3366;animation:flick .9s linear 1,hum 9s 1.2s linear infinite}
+@keyframes flick{0%{opacity:.15}8%{opacity:1}12%{opacity:.3}20%{opacity:1}26%{opacity:.45}34%,100%{opacity:1}}
+@keyframes hum{0%,95.5%,97%,99%,100%{opacity:1}96%{opacity:.66}98%{opacity:.86}}
+.weld{display:block;position:relative;height:12px;background:radial-gradient(circle at -2px 50%,transparent 6px,#A6ACB4 6px 7.6px,transparent 7.6px) 0 0/8px 100%,#3F4349;clip-path:inset(0 calc((1 - var(--p))*100%) 0 0)}
+.weld::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--p)*100%);width:110px;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ff7a1a 65%,#fff 97%);opacity:calc((1 - var(--p))*10)}
+.weld::before{content:"";position:absolute;inset:0;background:#ff7a1a;opacity:0;mix-blend-mode:screen}
+.weld.hot::before{animation:cool 1.6s ease-out 1}
+@keyframes cool{0%{opacity:.95}100%{opacity:0}}
+.weld.v{width:12px;height:auto;align-self:stretch;flex:none;background:radial-gradient(circle at 50% -2px,transparent 6px,#A6ACB4 6px 7.6px,transparent 7.6px) 0 0/100% 8px,#3F4349;clip-path:inset(0 0 calc((1 - var(--p))*100%) 0)}
+.weld.v::after{left:0;right:0;width:auto;top:calc(var(--p)*100%);bottom:auto;height:80px;transform:translateY(-100%);background:linear-gradient(180deg,transparent,#ff7a1a 65%,#fff 97%)}
+[data-b="coat"]{background:linear-gradient(105deg,var(--led) 50%,transparent 50.2%) no-repeat;background-size:230% 100%;background-position-x:calc((1 - var(--p))*100%);border-color:var(--led);color:var(--ink);opacity:min(1,var(--p)*5)}
+[data-b="coat"].is-done{color:#000;background:var(--led)}
+[data-b="coat"].is-done:hover{background:#fff;border-color:#fff;color:#000}
+
+/* board: agents */
+[data-b="drag"]{opacity:min(1,var(--p)*8);transform:translate(calc((1 - var(--e))*var(--dx,0px)*var(--k)),calc((1 - var(--e))*var(--dy,0px)*var(--k))) rotate(calc((1 - var(--e))*var(--rot,0deg)))}
+[data-b="drag"].is-active{outline:2px solid var(--a-layout);outline-offset:5px}
+.caret{display:none;width:3px;height:.9em;background:var(--a-copy);vertical-align:-.08em;margin:0 1px}
+.is-active>.caret{display:inline-block}
+.r{visibility:hidden}
+.is-sel .t{background:#067A5240}
+.flag{position:absolute;left:0;top:100%;margin-top:.5rem;z-index:2;padding:.3rem .6rem;background:var(--a-qa);color:#06122A;font:500 .82rem/1.3 var(--mono);text-transform:none;opacity:0;white-space:nowrap}
+.is-flag .flag{opacity:1}
+.chk{display:flex;gap:.75rem;align-items:flex-start;opacity:calc(.35 + .65*var(--p))}
+.box{width:20px;height:20px;margin-top:.15em;border:2px solid var(--ink);flex:none;display:grid;place-items:center}
+.chk.is-done .box{background:var(--a-qa);border-color:var(--a-qa)}
+.chk.is-done .box::after{content:"";width:10px;height:5px;border:2.5px solid #06122A;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.ping{outline:2px solid var(--a-qa);outline-offset:5px}
+
+/* the logo, built three ways */
+.mark{width:100%;height:auto;display:block;overflow:visible}
+.mark path,.mark circle{fill:none;stroke-linejoin:miter}
+.mark .con{stroke:var(--blue);stroke-width:1.6}
+.mark .red{stroke:var(--acc);stroke-width:1.6}
+.mark[data-mode="solid"] path,.mark[data-mode="place"] .ink path{stroke:var(--ink)}
+.mark[data-mode="draw"]{filter:url(#boil)}
+.mark[data-mode="draw"] .o1{stroke:var(--ink);stroke-linecap:square}
+.mark[data-mode="draw"] .i1{stroke:url(#hatch);stroke-linecap:square}
+.mark[data-mode="cut"] .ink path{stroke:#000}
+.is-built .mark[data-mode="cut"] .ink path{stroke:var(--led)}
+.is-built .mark[data-mode="cut"]{filter:drop-shadow(0 0 4px #ff4b33) drop-shadow(0 0 22px #ff4b3360);animation:flick .9s linear 1,hum 11s 2s linear infinite}
+
+/* ---------- tools and overlays ---------- */
+.tool{position:fixed;left:0;top:0;z-index:40;pointer-events:none;opacity:0;will-change:transform}
+.cursor svg{position:absolute;left:-2px;top:-2px;color:var(--c)}
+.cursor span{position:absolute;left:15px;top:19px;padding:.12rem .5rem;background:var(--c);color:#06122A;font:500 .8rem var(--mono);white-space:nowrap}
+#c-layout{--c:var(--a-layout)}#c-copy{--c:var(--a-copy)}#c-qa{--c:var(--a-qa)}
+#sparks{position:fixed;inset:0;width:100%;height:100%;z-index:39;pointer-events:none}
+#xh{position:fixed;inset:0;z-index:25;pointer-events:none;display:none}
+#xh i{position:absolute;background:#5F9FD6}
+#xh .hx{left:0;right:0;height:1px}#xh .vx{top:0;bottom:0;width:1px}
+#xh b{position:absolute;margin:10px 0 0 12px;padding:.1rem .4rem;background:#0C0E10;color:#F6F6F1;font:500 .78rem var(--mono);white-space:pre}
+#sel{position:fixed;left:0;top:0;z-index:26;pointer-events:none;display:none}
+#sel b{position:absolute;font:500 .78rem var(--mono);white-space:pre}
+#sel.board{border:1.5px solid var(--a-layout)}
+#sel.board i{position:absolute;width:8px;height:8px;background:#121038;border:1.5px solid var(--a-layout)}
+#sel.board i:nth-of-type(1){left:-5px;top:-5px}#sel.board i:nth-of-type(2){right:-5px;top:-5px}#sel.board i:nth-of-type(3){left:-5px;bottom:-5px}#sel.board i:nth-of-type(4){right:-5px;bottom:-5px}
+#sel.board .w{left:-1.5px;bottom:100%;margin-bottom:6px;padding:.1rem .45rem;background:var(--a-layout);color:#06122A}
+#sel.board .h{display:none}
+#sel.paper i{display:none}
+#sel.paper b{color:#D42A1C}
+#sel.paper .w{left:0;right:0;bottom:100%;margin-bottom:8px;text-align:center;border-bottom:1.5px solid #D42A1C;padding-bottom:2px}
+#sel.paper .h{top:0;bottom:0;right:100%;margin-right:8px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;border-left:1.5px solid #D42A1C;padding-left:2px}
+#ruler{position:fixed;left:0;top:0;bottom:0;width:20px;z-index:20;display:none;pointer-events:none;border-right:1px solid #0C0E10;
+  background:linear-gradient(#0C0E10 1px,transparent 1px) right top/9px 100px repeat-y,linear-gradient(#0C0E10 1px,transparent 1px) right top/5px 10px repeat-y,#F6F6F1}
+#ruler b{position:absolute;left:0;bottom:8px;writing-mode:vertical-rl;transform:rotate(180deg);font:500 .72rem var(--mono);color:#D42A1C;width:14px}
+
+/* corner widget: title block / job traveler / agent log */
+#corner{position:fixed;right:14px;bottom:14px;z-index:20;font:500 .78rem/1.4 var(--mono);pointer-events:none}
+#corner:empty{display:none}
+.tb{display:grid;grid-template-columns:auto auto;border:1.5px solid #0C0E10;background:#F6F6F1;color:#0C0E10}
+.tb span{padding:.3rem .6rem;border:.75px solid #0C0E10}
+.tb .w{grid-column:1/-1;font-family:var(--hand);font-size:1rem}
+.jt{background:#E8C51C;color:#000;padding:.55rem .75rem .6rem;min-width:200px;transform:rotate(-1.2deg)}
+.jt b{display:block;border-bottom:1.5px solid #000;margin-bottom:.3rem;padding-bottom:.2rem}
+.jt div{display:flex;gap:.5rem}
+.lg{background:#06061C;color:#D5D6FF;border:1px solid #3D3A86;padding:.55rem .75rem;min-width:250px}
+.lg i{font-style:normal;color:#49E0FF}
+
+/* ---------- home ---------- */
+.home-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,18vw,230px);gap:2rem;align-items:start}
+.home-hero .lede{max-width:40rem;margin-top:1.4rem}
+.index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:clamp(2rem,5vw,3.5rem);align-items:start}
+.index button{display:block;width:100%;text-align:left;background:none;border:0;border-top:4px solid var(--ink);padding:.8rem 0 0}
+.index b{display:block;font:900 clamp(1.8rem,3.4vw,2.8rem)/1 var(--display);text-transform:uppercase}
+.index span{display:block;margin-top:.35rem;font-weight:500}
+.index button:hover b{color:var(--acc)}
+.band{position:relative}
+.lock{font:800 1.25rem/1 var(--display);text-transform:uppercase;letter-spacing:.06em;margin-bottom:-.6rem}
+.band .h1{font-size:clamp(3.2rem,9vw,7.4rem)}
+.stage{padding:4%;max-width:400px;width:100%;margin-inline:auto}
+.stage.plate-sq{background:#2B2E33;border:2px solid #5A5F66;padding:6%}
+
+/* ---------- design page ---------- */
+.fig{display:flex;flex-direction:column;gap:.7rem}
+.fig figcaption,.note{font:400 1.05rem/1.3 var(--hand);color:var(--mute)}
+.sched .row{display:grid;grid-template-columns:2.6rem minmax(0,1fr) minmax(0,1.6fr) 8rem;gap:1rem;padding:.95rem 0;align-items:baseline;border-bottom:1.5px solid var(--ink)}
+.sched .row>span:first-child,.sched code{font:500 .86rem var(--mono);color:var(--acc)}
+.sched b{font:800 1.55rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.sched code{text-align:right}
+.hands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,3.5rem)}
+.hands h3{font:900 2.1rem/1 var(--display);text-transform:uppercase}
+.hands ul{display:flex;flex-direction:column;gap:.35rem;font-weight:500}
+.hands li::before{content:"+ ";font-family:var(--mono);color:var(--acc)}
+
+/* ---------- fabrication page ---------- */
+.disc{border-radius:50%;aspect-ratio:1;padding:12%;background:#2B2E33;border:2px solid #5A5F66;max-width:430px;margin-inline:auto;width:100%;position:relative}
+.disc::before,.disc::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#0D0E10;border:1.5px solid #5A5F66;top:3.5%;left:calc(50% - 4.5px)}
+.disc::after{top:auto;bottom:3.5%}
+.fab-hero>.signcol{order:2}
+.ops{display:flex;align-items:stretch}
+.op{flex:1;min-width:0;padding:1.4rem 1.3rem 1.7rem;background:#CDD1D6;color:#000;display:flex;flex-direction:column;gap:.5rem}
+.op b{font:500 .86rem var(--mono)}
+.op h3{font:900 2.6rem/1 var(--display);text-transform:uppercase}
+.op p{font-weight:500}
+.tiles{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1rem;margin-bottom:2.4rem}
+.tile{aspect-ratio:4/3;background:#000;border:2px solid #43474D;position:relative;display:grid;place-items:end start;padding:1rem;overflow:hidden}
+.tile .lamp{position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 11px,#2B2E33 11px 12px);box-shadow:inset 0 0 0 2px var(--led);opacity:0}
+.tile.is-done .lamp{opacity:1;animation:flick .8s linear 1}
+.tile.is-done:hover .lamp{animation:hum .6s linear 1}
+.tile span{position:relative;font:500 .82rem/1.4 var(--mono);color:var(--mute)}
+.tile span b{display:block;font:900 1.7rem/1 var(--display);text-transform:uppercase;color:var(--ink)}
+.stamp{display:flex;flex-wrap:wrap;gap:.5rem .6rem}
+.stamp li{padding:.5rem .9rem;background:#CDD1D6;color:#000;font:800 1.25rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- ai page ---------- */
+.brief{display:flex;gap:.9rem;align-items:baseline;padding:.85rem 1rem;background:#fff;border:1.5px solid var(--ink);margin-bottom:clamp(2rem,5vw,3.5rem);font:500 .95rem/1.5 var(--mono)}
+.brief .lab{flex:none;background:var(--ink);color:#fff;padding:0 .45rem}
+.ai-h1{position:relative;font-size:clamp(2.9rem,8.4vw,7rem)}
+.shot{aspect-ratio:4/3;background-color:#fff}
+.rows{display:flex;flex-direction:column;gap:.6rem}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:1.2rem;align-items:baseline;padding:1rem 1.2rem;background:#fff;border:1.5px solid var(--ink)}
+.rows b{font:800 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.run{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:2.6rem}
+.run .chk{flex-direction:column;gap:.6rem;padding-top:1rem;border-top:4px solid var(--ink)}
+.run h3{font:900 1.8rem/1 var(--display);text-transform:uppercase}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 2rem;font-weight:500}
+
+@media (max-width:820px){
+  :root{--k:.35}
+  .grid2,.hands,.terms,.home-hero,.index{grid-template-columns:minmax(0,1fr)}
+  .home-hero>.mark{display:none}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .run{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ops{flex-direction:column;gap:.6rem}.ops .weld.v{display:none}
+  .sched .row{grid-template-columns:2.2rem minmax(0,1fr) 5.5rem}.sched .row>span:nth-child(3){grid-column:2/-1;grid-row:2}
+  .rows li{grid-template-columns:minmax(0,1fr);gap:.3rem}
+  #corner,#ruler{display:none!important}
+  .nav ul{margin-left:0;order:3;width:100%}.tools{margin-left:auto}
+}
+@media (hover:none){#xh,#sel{display:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.is-built .led,.is-built .mark,.tile .lamp,.weld.hot::before{animation:none!important}}
+/* ---------- home landing: one logo through three bands ---------- */
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.5rem 2rem;padding:.9rem clamp(1rem,4vw,2.5rem);border-bottom:2px solid #000}
+.intro h1{font:900 clamp(2.2rem,4.6vw,3.7rem)/.95 var(--display);text-transform:uppercase}
+.intro p{max-width:31rem;font-size:1.08rem;line-height:1.4}
+.split{position:relative;height:max(540px,calc(100vh - 150px));overflow:hidden;--b1:33.33%;--b2:66.67%}
+.layer{position:absolute;inset:0}
+.layer .mark{position:absolute;left:52%;top:2.5%;width:45%;height:95%}
+.layer[data-k="0"]{clip-path:inset(0 0 calc(100% - var(--b1)) 0)}
+.layer[data-k="1"]{clip-path:inset(var(--b1) 0 calc(100% - var(--b2)) 0)}
+.layer[data-k="2"]{clip-path:inset(var(--b2) 0 0 0)}
+.cap{position:absolute;left:0;width:54%;display:flex;align-items:center;gap:clamp(1rem,2vw,1.8rem);padding:0 0 0 clamp(1rem,4vw,2.5rem);overflow:hidden}
+.layer[data-k="0"] .cap{top:0;height:var(--b1)}
+.layer[data-k="1"] .cap{top:var(--b1);height:calc(var(--b2) - var(--b1))}
+.layer[data-k="2"] .cap{top:var(--b2);bottom:0}
+.cap .nm{flex:0 0 clamp(9rem,22vw,21rem);margin:0;font:900 clamp(2rem,4.4vw,4.2rem)/.9 var(--display);text-transform:uppercase;white-space:nowrap}
+.cap .what{flex:1;min-width:0}
+.cap .what p{font-weight:500;line-height:1.35}
+.cap .note{display:block;margin-top:.45rem;font:500 .84rem/1.3 var(--mono);color:var(--mute)}
+.mat-paper .cap .note{font:400 1.02rem/1.2 var(--hand);color:var(--acc)}
+.mat-board .cap .note{color:var(--a-layout)}
+.cap .btn{flex:none;white-space:nowrap;padding:.7rem 1.1rem}
+.dv{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:#000;z-index:5;pointer-events:none}
+.dv.a{top:var(--b1)}.dv.b{top:var(--b2)}
+.land:not(.is-built) .layer .mark[data-mode="cut"] .ink path{stroke:var(--hot)}
+.mark .selg{opacity:0}
+.mark.is-done .selg{opacity:1}
+.mark .selg rect{fill:#121038;stroke:#49E0FF;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.mark .selg .fr{fill:none}
+.mark .selg .tg{fill:#49E0FF;stroke:none}
+.mark .selg text{font:500 19px var(--mono);fill:#06122A;opacity:1}
+@media (max-width:760px){
+  .split{height:max(480px,calc(100vh - 230px))}
+  .cap{width:56%;flex-direction:column;align-items:flex-start;justify-content:center;gap:.7rem}
+  .cap .nm{flex:none;font-size:clamp(1.7rem,8.4vw,2.6rem)}.cap .what{display:none}
+  .layer .mark{left:55%;width:43%}
+}
+/* AI in midnight: indigo field, cyan accent */
+.mat-board .rows li,.mat-board .brief,.mat-board .shot{background-color:#1B1950;border-color:#49E0FF}
+.mat-board .brief .lab{background:#49E0FF;color:#06122A}
+.mat-board .btn:not(.ghost){background:#49E0FF;border-color:#49E0FF;color:#06122A}
+.mat-board .btn:not(.ghost):hover{background:#fff;border-color:#fff;color:#06122A}
+.mat-board :focus-visible{outline-color:#49E0FF}
+/* quote form and photo tiles */
+.quote{border-top:2px solid var(--ink)}
+.qf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.qf label{display:grid;gap:.35rem;font-weight:600;font-size:.95rem}
+.qf .full{grid-column:1/-1}
+.qf input,.qf select,.qf textarea{font:400 1rem var(--body);color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;padding:.7rem .8rem;width:100%}
+.qf select option,.qf select optgroup{color:#000;background:#fff}
+.qf textarea{min-height:8rem;resize:vertical}
+.qf .btn{justify-self:start;cursor:pointer}
+.qf-msg{grid-column:1/-1;font-weight:600;min-height:1.5em}
+.tile.photo{background-size:cover;background-position:center}
+.tile.photo .lamp{background:none}
+.tile.photo span{background:#000;padding:.4rem .6rem}
+@media (max-width:760px){.qf{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
-<body class="theme-fab">
+<body class="mat-plain">
 
-  <!-- NAV -->
-  <header id="site-header">
-    <nav class="nav-inner">
-      <a href="index.html" class="nav-logo" aria-current="page">
-        <img src="Adobe Express - file.png" alt="TJR Enterprises" class="nav-logo-img" />
-        <span>TJR Enterprises</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
-        <li><a href="fabrication.html" class="theme-fab">Fabrication</a></li>
-        <li><a href="design.html" class="theme-design">Design</a></li>
-        <li><a href="ai.html" class="theme-ai">AI Innovation</a></li>
-      </ul>
-      <a href="#contact" class="nav-cta">Get a Quote</a>
-      <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </nav>
-    <div class="nav-mobile" id="nav-mobile">
-      <ul>
-        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
-        <li><a href="fabrication.html" class="theme-fab">Fabrication</a></li>
-        <li><a href="design.html" class="theme-design">Design</a></li>
-        <li><a href="ai.html" class="theme-ai">AI Innovation</a></li>
-        <li><a href="#contact" class="mobile-cta">Get a Quote</a></li>
-      </ul>
+<svg class="defs" aria-hidden="true">
+  <filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="rough2" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="G" yChannelSelector="R"/></filter>
+  <filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boil-t" type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F6F6F1"/><line x1="1" y1="0" x2="1" y2="6" stroke="#0C0E10" stroke-width="1.5"/></pattern>
+</svg>
+
+<header class="nav">
+  <a class="brand" href="#home" aria-label="TJR Enterprises, home">
+    <svg class="mark" data-mode="solid" data-static aria-hidden="true"></svg>
+    TJR Enterprises
+  </a>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#fabrication">Fabrication</a></li>
+    <li><a href="#design">Design</a></li>
+    <li><a href="#ai">AI</a></li>
+  </ul>
+  <div class="tools">
+    <button type="button" id="motion" aria-pressed="true">Motion on</button>
+  </div>
+</header>
+
+<!-- ======================= HOME ======================= -->
+<main class="view" data-view="home" data-mat="plain">
+  <section class="land" data-build data-dur="2.4" data-title="Home">
+    <div class="intro">
+      <h1 data-b="fade" data-w=".5">One company. Three shops.</h1>
+      <p data-b="fade" data-sync data-w=".5">TJR Enterprises is a fabrication shop, a design studio and an AI practice. Hire one, or run a job through all three.</p>
     </div>
-  </header>
-
-  <!-- HOME HERO: THE THREE FOLDS -->
-  <section id="home" class="home-hero">
-    <div class="container">
-      <div class="home-intro">
-        <p class="eyebrow reveal">TJR Enterprises</p>
-        <h1 class="reveal"><span class="w-design">Design.</span> <span class="w-fab">Build.</span><br/><span class="w-ai">Innovate.</span></h1>
-        <p class="reveal">Three disciplines under one roof. We fabricate in metal, design in CAD and by hand, and build practical AI tools. Pick where you want to start.</p>
+    <div class="split">
+      <div class="layer mat-steel" data-k="0">
+        <svg class="mark" data-b="mark" data-sync data-mode="cut" data-vb="140 100 640 760" data-w="2.4" role="img" aria-label="TJR logo, top third cut from steel and lit"></svg>
+        <div class="cap">
+          <h2 class="nm led" data-b="cut" data-sync data-w="1.1">Fabrication</h2>
+          <div class="what"><p data-b="plate" data-sync data-w="1">Custom metalwork, signs and vehicle accessories.</p><span class="note" data-b="plate" data-sync data-w="1.5">Cut. Welded. Finished in-house.</span></div>
+          <a class="btn" data-b="coat" data-sync data-w="1.5" href="#fabrication">Enter Fabrication</a>
+        </div>
       </div>
-
-      <div class="triptych">
-        <!-- 01 FABRICATION -->
-        <a href="fabrication.html" class="fold theme-fab reveal">
-          <div class="fold-bg"><img src="IMG_4925.jpeg" alt="" /></div>
-          <span class="fold-num">01</span>
-          <div class="fold-body">
-            <div class="fold-icon">
-              <svg viewBox="0 0 48 48" fill="none"><rect x="6" y="20" width="36" height="8" rx="2" stroke="currentColor" stroke-width="2.5"/><path d="M12 20V12M24 20V8M36 20V14M12 28V36M24 28V40M36 28V34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-            </div>
-            <h2>Fabrication</h2>
-            <p>Custom metalwork built to last: cutting, welding, forming and finishing, all done in-house.</p>
-            <ul class="fold-list">
-              <li>Metal Fabrication</li><li>Signage</li><li>Automotive</li><li>Powder Coating</li><li>Repair</li>
-            </ul>
-            <span class="fold-link">Explore Fabrication
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-          </div>
-        </a>
-
-        <!-- 02 DESIGN -->
-        <a href="design.html" class="fold theme-design reveal">
-          <div class="fold-bg blueprint-grid">
-            <svg class="art-blueprint" viewBox="0 0 600 420" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M120 300V120H200V240H440V300Z"/>
-              <circle cx="160" cy="160" r="18"/><circle cx="395" cy="270" r="13"/>
-              <path d="M132 160H188M160 132V188M374 270H416M395 249V291" stroke-dasharray="6 4" stroke-width="1"/>
-              <path d="M120 312V352M440 312V352M120 340H440" stroke-width="1"/>
-              <path d="M120 340l12-4v8zM440 340l-12-4v8z" fill="currentColor" stroke="none"/>
-              <text x="252" y="332">320.00</text>
-              <path d="M108 120H68M108 300H68M80 120V300" stroke-width="1"/>
-              <path d="M80 120l-4 12h8zM80 300l-4-12h8z" fill="currentColor" stroke="none"/>
-              <text x="44" y="216" transform="rotate(-90 60 212)">180.00</text>
-              <path d="M200 120C250 60 330 50 370 90S430 170 480 140 540 70 560 90" stroke-dasharray="2 5"/>
-              <text x="472" y="72">R 42</text>
-              <rect x="458" y="370" width="130" height="40" stroke-width="1"/>
-              <path d="M458 386H588M520 370V410" stroke-width="1"/>
-              <text x="466" y="382">TJR</text><text x="528" y="382">REV B</text>
-            </svg>
-          </div>
-          <span class="fold-num">02</span>
-          <div class="fold-body">
-            <div class="fold-icon">
-              <svg viewBox="0 0 48 48" fill="none"><path d="M24 6L8 40M24 6L40 40M14 28H34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="6" r="3" stroke="currentColor" stroke-width="2.5"/></svg>
-            </div>
-            <h2>Design</h2>
-            <p>Precision CAD engineering and artistic design. From technical drawings to one-of-a-kind pieces.</p>
-            <ul class="fold-list">
-              <li>3D CAD</li><li>Technical Drawings</li><li>Artistic Design</li><li>Vector / DXF</li><li>Renders</li>
-            </ul>
-            <span class="fold-link">Explore Design
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-          </div>
-        </a>
-
-        <!-- 03 AI INNOVATION -->
-        <a href="ai.html" class="fold theme-ai reveal">
-          <div class="fold-bg ai-glow">
-            <svg class="art-network" viewBox="0 0 600 420" fill="none" aria-hidden="true"><path class="net-edges" d="M110 90L300 60M110 90L300 135M110 90L300 210M110 90L300 285M110 90L300 360M110 170L300 60M110 170L300 135M110 170L300 210M110 170L300 285M110 170L300 360M110 250L300 60M110 250L300 135M110 250L300 210M110 250L300 285M110 250L300 360M110 330L300 60M110 330L300 135M110 330L300 210M110 330L300 285M110 330L300 360M300 60L490 120M300 60L490 210M300 60L490 300M300 135L490 120M300 135L490 210M300 135L490 300M300 210L490 120M300 210L490 210M300 210L490 300M300 285L490 120M300 285L490 210M300 285L490 300M300 360L490 120M300 360L490 210M300 360L490 300" stroke="currentColor" stroke-width="1"/><circle class="net-node" style="--d:0.00s" cx="110" cy="90" r="9"/><circle class="net-node" style="--d:0.37s" cx="110" cy="170" r="9"/><circle class="net-node" style="--d:0.74s" cx="110" cy="250" r="9"/><circle class="net-node" style="--d:1.11s" cx="110" cy="330" r="9"/><circle class="net-node" style="--d:1.48s" cx="300" cy="60" r="9"/><circle class="net-node" style="--d:1.85s" cx="300" cy="135" r="9"/><circle class="net-node" style="--d:2.22s" cx="300" cy="210" r="9"/><circle class="net-node" style="--d:0.19s" cx="300" cy="285" r="9"/><circle class="net-node" style="--d:0.56s" cx="300" cy="360" r="9"/><circle class="net-node" style="--d:0.93s" cx="490" cy="120" r="9"/><circle class="net-node" style="--d:1.30s" cx="490" cy="210" r="9"/><circle class="net-node" style="--d:1.67s" cx="490" cy="300" r="9"/></svg>
-          </div>
-          <span class="fold-num">03</span>
-          <div class="fold-body">
-            <div class="fold-icon">
-              <svg viewBox="0 0 48 48" fill="none"><rect x="12" y="12" width="24" height="24" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M18 6v6M30 6v6M18 36v6M30 36v6M6 18h6M6 30h6M36 18h6M36 30h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="4" stroke="currentColor" stroke-width="2.5"/></svg>
-            </div>
-            <h2>AI Innovation</h2>
-            <p>Practical AI that does real work: custom agents, automation and machine-learning systems.</p>
-            <ul class="fold-list">
-              <li>AI Agents</li><li>Automation</li><li>Machine Learning</li><li>Data Pipelines</li><li>Consulting</li>
-            </ul>
-            <span class="fold-link">Explore AI Innovation
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-          </div>
-        </a>
+      <div class="layer mat-paper" data-k="1">
+        <svg class="mark" data-b="mark" data-sync data-mode="draw" data-vb="140 100 640 760" data-w="2.4" role="img" aria-label="TJR logo, middle third sketched over construction lines"></svg>
+        <div class="cap">
+          <h2 class="nm" data-b="draw" data-sync data-w="1.3">Design</h2>
+          <div class="what"><p data-b="write" data-sync data-w="1.2">CAD models, shop drawings and artistic design.</p><span class="note" data-b="write" data-sync data-w="1.8">Drawn to scale, ready to build.</span></div>
+          <a class="btn" data-b="write" data-sync data-w="1.6" href="#design">Enter Design</a>
+        </div>
       </div>
+      <div class="layer mat-board" data-k="2">
+        <svg class="mark" data-b="mark" data-sync data-mode="place" data-vb="140 100 640 760" data-w="2.4" role="img" aria-label="TJR logo, bottom third assembled by a cursor"></svg>
+        <div class="cap">
+          <h2 class="nm" data-b="type" data-agent="you" data-sync data-w=".7">AI</h2>
+          <div class="what"><p data-b="type" data-sync data-w="1.5">Agents, automation and machine learning.</p><span class="note" id="agentline" data-b="type" data-agent="you" data-sync data-w="2.4">layout.place(10 parts) ok</span></div>
+          <a class="btn" data-b="drag" data-sync data-w="1.6" style="--dx:180px;--dy:70px;--rot:6deg" href="#ai">Enter AI</a>
+        </div>
+      </div>
+      <i class="dv a" aria-hidden="true"></i><i class="dv b" aria-hidden="true"></i>
     </div>
   </section>
 
-  <!-- HOW THEY CONNECT -->
-  <section class="section pipeline-section">
-    <div class="container">
-      <div class="section-header reveal">
-        <p class="eyebrow">One Studio</p>
-        <h2>Concept to creation,<br/>without the hand-offs.</h2>
+  <div class="band mat-steel" id="b-fab">
+    <section class="sec" data-build data-dur="2.2" data-title="Fabrication">
+      <div class="grid2">
+        <div class="stack">
+          <p class="lock" data-b="plate" data-w=".4">TJR Enterprises</p>
+          <h2 class="h1"><span class="ln led" data-b="cut" data-w="1.6">Fabrication</span></h2>
+          <p class="lede" data-b="plate" data-sync data-w=".6">Metal cut, welded, formed and finished in our own shop.</p>
+          <ul class="svc" data-b="plate" data-w=".6" style="align-self:stretch;max-width:30rem"><li>Metal fabrication</li><li>Custom signage</li><li>Automotive and truck accessories</li><li>Finishing and coating</li><li>Repair and restoration</li></ul>
+          <a class="btn" data-b="coat" data-w=".8" href="#fabrication">See Fabrication</a>
+        </div>
+        <div class="tile" data-b="plate" data-sync data-w="1"><i class="lamp"></i><span><b>Shop work</b>Photo to come</span></div>
       </div>
-      <div class="pipeline">
-        <div class="pipe-step theme-design reveal">
-          <div class="step-num">01</div>
-          <h3><span>Design</span> it</h3>
-          <p>Your idea becomes a precise CAD model or a finished piece of artwork that you review and approve before anything gets cut.</p>
+    </section>
+  </div>
+
+  <div class="band mat-paper" id="b-design">
+    <section class="sec" data-build data-dur="2.2" data-title="Design">
+      <div class="grid2">
+        <div class="stack">
+          <p class="lock" data-b="write" data-w=".4">TJR Enterprises</p>
+          <h2 class="h1"><span class="ln" data-b="draw" data-w="1.6">Design</span></h2>
+          <p class="lede" data-b="write" data-sync data-w=".6">Drawings and artwork you can build from, in CAD and by hand.</p>
+          <ul class="svc" data-b="write" data-w=".6" style="align-self:stretch;max-width:30rem"><li>3D CAD modeling</li><li>Technical drawings</li><li>Artistic and decorative design</li><li>Cut-ready vector art</li><li>Renders and visualization</li></ul>
+          <a class="btn" data-b="write" data-w=".5" href="#design">See Design</a>
         </div>
-        <div class="pipe-arrow"></div>
-        <div class="pipe-step theme-fab reveal">
-          <div class="step-num">02</div>
-          <h3><span>Build</span> it</h3>
-          <p>The same team takes the approved design straight to the shop floor. Nothing is lost in translation between designer and fabricator.</p>
+        <div class="shot ph" data-b="write" data-sync data-w="1.2">Image to come:<br>a shop drawing</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="band mat-board" id="b-ai">
+    <section class="sec" data-build data-dur="2.4" data-title="AI">
+      <div class="grid2">
+        <div class="stack">
+          <p class="lock" data-b="fade" data-w=".3">TJR Enterprises</p>
+          <h2 class="h1" data-b="type" data-w="1.2">AI</h2>
+          <p class="lede" data-b="type" data-w="1.4">AI tools that do real work for a business, built and tested like everything else we make.</p>
+          <ul class="svc" data-b="drag" data-w="1" style="--dx:-120px;--dy:140px;--rot:-3deg;align-self:stretch;max-width:30rem"><li>Custom AI agents</li><li>Workflow automation</li><li>Machine learning and forecasting</li><li>Data pipelines</li><li>Strategy and consulting</li></ul>
+          <a class="btn" data-b="drag" data-w=".8" style="--dx:240px;--dy:80px;--rot:6deg" href="#ai">See AI</a>
         </div>
-        <div class="pipe-arrow"></div>
-        <div class="pipe-step theme-ai reveal">
-          <div class="step-num">03</div>
-          <h3><span>Accelerate</span> it</h3>
-          <p>AI tools speed up quoting, design iteration and day-to-day operations, for our work and for yours.</p>
+        <div class="shot ph" data-b="drag" data-sync data-w="1.2" style="--dx:160px;--dy:-120px;--rot:-5deg">Image to come:<br>an agent at work</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec" data-build data-dur=".8" data-title="Contact">
+    <div class="stack">
+      <h2 class="h2" style="margin:0" data-b="fade">Hire one shop. Or all three.</h2>
+      <p class="lede" data-b="fade">The same team designs it, builds it and automates the work around it, so nothing is lost in a hand-off.</p>
+      <div class="actions" data-b="fade"><a class="btn" href="mailto:contact@tjrenterprises.com" data-scroll="#quote">Get a quote</a><span class="mail">contact@tjrenterprises.com</span></div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= FABRICATION ======================= -->
+<main class="view" data-view="fabrication" data-mat="steel">
+  <section class="sec hero" data-build data-dur="2.6" data-title="Sign cut and lit">
+    <div class="grid2 fab-hero">
+      <div class="signcol">
+        <div class="disc" data-b="plate" data-w=".4"><svg class="mark" data-b="mark" data-mode="cut" data-w="2.6" role="img" aria-label="TJR logo cut from a round steel plate and backlit in red"></svg></div>
+      </div>
+      <div class="stack">
+        <h1 class="h1"><span class="ln led" data-b="cut" data-sync data-w="1.1">Built</span><span class="ln led" data-b="cut" data-w="1.3">to last.</span></h1>
+        <p class="lede" data-b="plate" data-w=".6">Custom metalwork cut, welded, formed and finished in-house, from the first drawing to the final coat.</p>
+        <div class="actions">
+          <button type="button" class="btn" data-b="coat" data-w=".7" data-scroll="#fab-work">See the work</button>
+          <button type="button" class="btn ghost" data-b="plate" data-w=".5" data-scroll="#fab-quote">Get a quote</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
-  <section id="contact" class="section contact-section">
-    <div class="container">
-      <div class="contact-grid">
-        <div class="contact-info reveal">
-          <p class="eyebrow">Get In Touch</p>
-          <h2>Ready to build<br/>something?</h2>
-          <p>Tell us about your project and we'll get back to you within 48 hours with a quote. No commitment required.</p>
+  <section class="sec" data-build data-dur="1.8" data-title="Four operations">
+    <h2 class="h2"><span class="ln" data-b="cut">Four operations,</span><span class="ln" data-b="cut">one shop.</span></h2>
+    <div class="ops">
+      <article class="op" data-b="plate" data-sync><b>OP 10</b><h3>Cut</h3><p>Steel, aluminum and stainless cut to the approved drawing.</p></article>
+      <i class="weld v" data-b="weld" aria-hidden="true"></i>
+      <article class="op" data-b="plate" data-sync><b>OP 20</b><h3>Form</h3><p>Bent and formed to fit, then checked against the model.</p></article>
+      <i class="weld v" data-b="weld" aria-hidden="true"></i>
+      <article class="op" data-b="plate" data-sync><b>OP 30</b><h3>Weld</h3><p>Every joint run to hold up under real-world conditions.</p></article>
+      <i class="weld v" data-b="weld" aria-hidden="true"></i>
+      <article class="op" data-b="plate" data-sync><b>OP 40</b><h3>Finish</h3><p>Powder coat, paint, brushed or polished, ready to install.</p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="fab-work" data-build data-dur="1.8" data-title="Work">
+    <i class="weld" data-b="weld" data-w="1.4" aria-hidden="true" style="margin-bottom:3rem"></i>
+    <h2 class="h2"><span class="ln" data-b="cut" data-sync data-w="1.2">Off the table.</span></h2>
+    <div class="tiles">
+      <div class="tile photo" data-b="plate" style="background-image:url(img/pylon-sign.jpg)" role="img" aria-label="Pylon sign built by TJR Enterprises"><i class="lamp"></i><span><b>Pylon sign</b></span></div>
+      <div class="tile photo" data-b="plate" style="background-image:url(IMG_4380.jpg)" role="img" aria-label="Backlit round TJR Enterprises sign"><i class="lamp"></i><span><b>Backlit shop sign</b></span></div>
+      <div class="tile" data-b="plate"><i class="lamp"></i><span><b>Grill guard</b>Photo to come</span></div>
+    </div>
+    <ul class="stamp">
+      <li data-b="plate" data-w=".5">Metal fabrication</li>
+      <li data-b="plate" data-w=".5">Custom signage</li>
+      <li data-b="plate" data-w=".5">Automotive and truck accessories</li>
+      <li data-b="plate" data-w=".5">Finishing and coating</li>
+      <li data-b="plate" data-w=".5">Repair and restoration</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="fab-quote" data-build data-dur="1.5" data-title="Quote">
+    <i class="weld" data-b="weld" data-w="1.4" aria-hidden="true" style="margin-bottom:3rem"></i>
+    <div class="stack">
+      <h2 class="h2" style="margin:0"><span class="ln" data-b="cut" data-sync data-w="1.2">Bring us the job.</span></h2>
+      <p class="lede" data-b="plate">Tell us the dimensions, material and timeline. We reply with a quote within 48 hours.</p>
+      <div class="actions">
+        <a class="btn" data-b="coat" href="mailto:contact@tjrenterprises.com" data-scroll="#quote">Get a quote</a>
+        <span class="mail" data-b="plate">contact@tjrenterprises.com</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= DESIGN ======================= -->
+<main class="view" data-view="design" data-mat="paper">
+  <section class="sec hero" data-build data-dur="2.8" data-title="Cover">
+    <i class="rule" data-b="rule" data-w=".5" aria-hidden="true" style="margin-bottom:2.2rem"></i>
+    <div class="grid2">
+      <div class="stack">
+        <h1 class="h1" id="d-h1" style="align-self:stretch"><span class="ln" data-b="draw" data-sync data-w="1.5">Drawn before</span><span class="ln" data-b="draw" data-w="1.5">it's built.</span></h1>
+        <div class="dim" data-b="dim" data-for="#d-h1" data-w=".6" aria-hidden="true"><i></i><b>0 px</b><i></i></div>
+        <p class="lede" data-b="write" data-w=".7">Manufacturing-ready CAD and one-of-a-kind artistic pieces. We can also build what we design.</p>
+        <div class="actions" data-b="write" data-w=".5">
+          <button type="button" class="btn" data-scroll="#d-sched">What we design</button>
+          <button type="button" class="btn ghost" data-scroll="#d-start">Start a design</button>
         </div>
-        <form class="contact-form reveal" id="contact-form">
-          <div data-fs-success class="form-success">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="12" cy="12" r="10" stroke="#22c55e" stroke-width="1.5"/><path d="M8 12l3 3 5-5" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <p>Message sent! We'll get back to you within 48 hours.</p>
-          </div>
-          <div data-fs-error class="form-error"></div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="fname">First Name</label>
-              <input type="text" id="fname" name="fname" placeholder="John" required data-fs-field />
-              <p data-fs-error="fname" class="field-error"></p>
-            </div>
-            <div class="form-group">
-              <label for="lname">Last Name</label>
-              <input type="text" id="lname" name="lname" placeholder="Doe" required data-fs-field />
-              <p data-fs-error="lname" class="field-error"></p>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="you@company.com" required data-fs-field />
-            <p data-fs-error="email" class="field-error"></p>
-          </div>
-          <div class="form-group">
-            <label for="service">Service Needed</label>
-            <select id="service" name="service" data-fs-field>
-              <option value="">Select a service...</option>
-              <optgroup label="Fabrication">
-                <option>Metal Fabrication</option>
-                <option>Custom Signage</option>
-                <option>Automotive Accessories</option>
-                <option>Finishing &amp; Coating</option>
-                <option>Repair &amp; Restoration</option>
-              </optgroup>
-              <optgroup label="Design">
-                <option>CAD Design &amp; Engineering</option>
-                <option>Artistic / Decorative Design</option>
-                <option>Logo &amp; Vector Art for Cutting</option>
-              </optgroup>
-              <optgroup label="AI Innovation">
-                <option>AI Agents &amp; Automation</option>
-                <option>Machine Learning &amp; Data</option>
-                <option>AI Consulting</option>
-              </optgroup>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="message">Project Details</label>
-            <textarea id="message" name="message" rows="5" placeholder="Describe your project — dimensions, materials, timeline, anything that helps us understand what you need." required data-fs-field></textarea>
-            <p data-fs-error="message" class="field-error"></p>
-          </div>
-          <button type="submit" class="btn-primary btn-submit" data-fs-submit-btn>Send Message</button>
-          <p class="form-note">We respond within 48 hours, typically much faster.</p>
-        </form>
+      </div>
+      <figure class="fig">
+        <svg class="mark" data-b="mark" data-mode="draw" data-w="3" data-sync role="img" aria-label="TJR logo sketched over construction lines"></svg>
+        <figcaption data-b="write" data-w=".4">Fig. 1. Logo set out from the arch centre.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="d-sched" data-build data-dur="2" data-title="Drawing schedule">
+    <h2 class="h2"><span class="ln" data-b="draw" data-w="1.4">From first sketch</span><span class="ln" data-b="draw" data-w="1.4">to final file.</span></h2>
+    <div class="dim" data-b="dim" data-for="#d-table" data-sync aria-hidden="true" style="margin-bottom:.4rem"><i></i><b>0 px</b><i></i></div>
+    <div class="sched" id="d-table">
+      <div class="row" data-b="write" data-sync><span>01</span><b>3D CAD modeling</b><span>Parametric parts and assemblies, built to real tolerances so they fit the first time.</span><code>.STEP .STL</code></div>
+      <div class="row" data-b="write"><span>02</span><b>Technical drawings</b><span>Fully dimensioned shop drawings any fabricator, machinist or inspector can build from.</span><code>.PDF .DWG</code></div>
+      <div class="row" data-b="write"><span>03</span><b>Artistic and decorative</b><span>Metal art, wall pieces, gates, railings and sculptural work designed around your space.</span><code>Sketches</code></div>
+      <div class="row" data-b="write"><span>04</span><b>Cut-ready vector art</b><span>Logos, lettering and artwork turned into clean paths for plasma, laser, waterjet or CNC.</span><code>.DXF .SVG</code></div>
+      <div class="row" data-b="write"><span>05</span><b>Renders</b><span>Photoreal mockups that show exactly what the finished piece will look like.</span><code>.PNG</code></div>
+      <div class="row" data-b="write"><span>06</span><b>Design for manufacturing</b><span>We refine an existing design to cut waste, simplify welds and bring cost down.</span><code>Rev. model</code></div>
+    </div>
+  </section>
+
+  <section class="sec" data-build data-dur="2.4" data-title="Two hands">
+    <h2 class="h2"><span class="ln" data-b="draw" data-w="1.2">Ruled.</span><span class="ln" data-b="draw" data-w="1.2">And freehand.</span></h2>
+    <div class="hands">
+      <div class="stack">
+        <svg class="sk" data-b="sketch" data-w="2.6" data-sync viewBox="0 0 600 380" role="img" aria-label="Dimensioned bracket drawing">
+          <path class="s c" d="M30 300H590"/><path class="s c" d="M120 20V360"/><path class="s c" d="M30 120H330"/><path class="s c" d="M200 60V330"/><path class="s c" d="M150 240H560"/><path class="s c" d="M440 190V350"/>
+          <path class="s" d="M120 312V108"/><path class="s" d="M108 120H212"/><path class="s" d="M200 108V252"/><path class="s" d="M188 240H452"/><path class="s" d="M440 228V312"/><path class="s" d="M452 300H108"/>
+          <circle class="s" cx="160" cy="160" r="18"/><circle class="s" cx="395" cy="270" r="13"/>
+          <path class="s c" d="M128 160H192"/><path class="s c" d="M160 128V192"/><path class="s c" d="M372 270H418"/><path class="s c" d="M395 247V293"/>
+          <path class="s r" d="M120 345H440"/><path class="s r" d="M112 353L128 337"/><path class="s r" d="M432 353L448 337"/>
+          <path class="s r" d="M80 120V300"/><path class="s r" d="M72 128L88 112"/><path class="s r" d="M72 308L88 292"/>
+          <g class="hatch"><path d="M124 296L196 124M150 296L198 180M180 296L204 244M230 296L250 244M290 296L310 244M350 296L370 244" stroke="#0C0E10" stroke-width="1" fill="none"/></g>
+          <text x="258" y="366">320</text><text x="40" y="216">180</text><text x="412" y="232">2 x dia 26</text>
+        </svg>
+        <p class="note" data-b="write" data-w=".4">Drawing to come. Engineering design.</p>
+        <h3 data-b="write" data-w=".5">When it has to fit, function and hold.</h3>
+        <ul data-b="write" data-w=".7"><li>Tolerance-aware parametric models</li><li>Flat patterns and bend allowances for sheet metal</li><li>Assembly checks before any metal is cut</li></ul>
+      </div>
+      <div class="stack">
+        <svg class="sk" data-b="sketch" data-w="2.6" data-sync viewBox="0 0 600 380" role="img" aria-label="Freehand sketch of a decorative gate scroll">
+          <path class="s c" d="M20 330H580"/><path class="s c" d="M300 20V360"/><path class="s c" d="M20 50H580"/><path class="s c" d="M64 20V360"/><path class="s c" d="M538 20V360"/>
+          <path class="s" d="M62 338C58 220 66 120 68 40"/><path class="s" d="M540 340C544 230 536 130 536 40"/>
+          <path class="s" d="M56 52C200 40 400 58 546 46"/><path class="s" d="M54 330C210 338 390 324 548 330"/>
+          <path class="s" d="M300 328C296 250 230 240 226 180C222 120 300 96 340 140C372 176 340 226 300 214C270 205 266 166 294 160"/>
+          <path class="s" d="M300 328C306 262 380 268 420 222C452 184 430 130 392 128"/>
+          <path class="s" d="M300 328C290 280 200 300 160 250C130 212 150 160 190 150"/>
+          <path class="s r" d="M360 92C400 70 450 76 478 104"/>
+          <g class="hatch"><path d="M250 150L290 130M246 172L300 142M252 196L318 158M270 210L330 176" stroke="#0C0E10" stroke-width="1" fill="none"/></g>
+          <text x="372" y="70">open this curve up?</text>
+        </svg>
+        <p class="note" data-b="write" data-w=".4">Sample sketch. Artistic design.</p>
+        <h3 data-b="write" data-w=".5">When it has to make people stop and look.</h3>
+        <ul data-b="write" data-w=".7"><li>Concept sketches and design revisions</li><li>Lettering, logo and illustration work</li><li>Layered and dimensional compositions</li></ul>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="index.html" class="footer-logo">
-            <img src="Adobe Express - file.png" alt="TJR Enterprises" />
-            <span>TJR Enterprises</span>
-          </a>
-          <p>Fabrication, design &amp; AI innovation.<br/>Built right, the first time.</p>
-        </div>
-        <div class="footer-links-col">
-          <p class="footer-col-title">Divisions</p>
-          <ul>
-            <li><a href="fabrication.html">Fabrication</a></li>
-            <li><a href="design.html">Design</a></li>
-            <li><a href="ai.html">AI Innovation</a></li>
-          </ul>
-        </div>
-        <div class="footer-links-col">
-          <p class="footer-col-title">Company</p>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="fabrication.html#work">Our Work</a></li>
-            <li><a href="fabrication.html#about">About</a></li>
-            <li><a href="#contact">Contact</a></li>
-            <li><a href="mailto:contact@tjrenterprises.com">Email Us</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>&copy; <span id="year"></span> TJR Enterprises. All rights reserved.</p>
-        <p>tjrenterprises.com</p>
+  <section class="sec" id="d-start" data-build data-dur="1.6" data-title="Start a design">
+    <i class="rule" data-b="rule" data-w=".5" aria-hidden="true" style="margin-bottom:2.2rem"></i>
+    <div class="stack">
+      <h2 class="h2" style="margin:0"><span class="ln" data-b="draw" data-sync data-w="1.4">Send a sketch.</span></h2>
+      <p class="lede" data-b="write" data-w=".6">A photo, a measurement or a napkin drawing is enough to start. You get production-ready files, or we take it straight to fabrication.</p>
+      <div class="actions" data-b="write" data-w=".5">
+        <a class="btn" href="mailto:contact@tjrenterprises.com" data-scroll="#quote">Start a design</a>
+        <span class="mail">contact@tjrenterprises.com</span>
       </div>
     </div>
-  </footer>
+  </section>
+</main>
 
-  <script src="script.js"></script>
-  <script>
-    window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
-    formspree('initForm', { formElement: '#contact-form', formId: 'mlgvbprq' });
-  </script>
-  <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+<!-- ======================= AI ======================= -->
+<main class="view" data-view="ai" data-mat="board">
+  <section class="sec hero" data-build data-dur="4.6" data-title="Brief">
+    <div class="brief" data-b="fade" data-w=".3"><span class="lab">Brief</span><p data-b="type" data-agent="you" data-w="1">Build a page that explains what TJR's AI practice does. Keep it plain.</p></div>
+    <div class="grid2">
+      <div class="stack">
+        <h1 class="h1 ai-h1" data-b="fix" data-w="3.4" data-hype="Revolutionary AI synergy!" data-log="qa.rewrite(headline)">AI that earns its keep.</h1>
+        <p class="lede" data-b="type" data-w="1.6" data-log="copy.write(intro)">Custom agents, automation and machine-learning systems, built the way we build everything else: practical, tested and made for real work.</p>
+        <div class="actions">
+          <button type="button" class="btn" data-b="drag" data-sync data-w=".8" style="--dx:300px;--dy:130px;--rot:7deg" data-scroll="#ai-build" data-log="layout.place(button)">What we build</button>
+          <button type="button" class="btn ghost" data-b="drag" data-w=".8" style="--dx:-160px;--dy:150px;--rot:-6deg" data-scroll="#ai-talk" data-log="layout.place(button)">Talk AI with us</button>
+        </div>
+      </div>
+      <div class="shot ph" data-b="drag" data-w="1.4" style="--dx:220px;--dy:-140px;--rot:-5deg" data-log="layout.place(screenshot)">Image to come:<br>a TJR-built agent at work</div>
+    </div>
+  </section>
+
+  <section class="sec" id="ai-build" data-build data-dur="2.4" data-title="What we build">
+    <h2 class="h2" data-b="type" data-w="1.4" data-log="copy.write(heading)">Six things we build.</h2>
+    <ul class="rows">
+      <li data-b="drag" data-sync style="--dx:-60px;--dy:260px;--rot:-2deg" data-log="layout.sort(row 1)"><b>Custom AI agents</b><span>Assistants that answer customers, draft quotes, research and act across your tools.</span></li>
+      <li data-b="drag" style="--dx:80px;--dy:-90px;--rot:2deg" data-log="layout.sort(row 2)"><b>Workflow automation</b><span>Data entry, reporting, scheduling and follow-ups handled, so your team can do the jobs that need them.</span></li>
+      <li data-b="drag" style="--dx:-110px;--dy:150px;--rot:3deg" data-log="layout.sort(row 3)"><b>Machine learning and forecasting</b><span>Models trained on your data for forecasting, classification and anomaly detection.</span></li>
+      <li data-b="drag" style="--dx:120px;--dy:-160px;--rot:-3deg" data-log="layout.sort(row 4)"><b>Data pipelines</b><span>Spreadsheets, apps and APIs connected into clean, reliable data flows.</span></li>
+      <li data-b="drag" style="--dx:-70px;--dy:90px;--rot:2deg" data-log="layout.sort(row 5)"><b>AI-assisted design</b><span>Generative concepts that feed straight into our design and fabrication work.</span></li>
+      <li data-b="drag" style="--dx:90px;--dy:-220px;--rot:-2deg" data-log="layout.sort(row 6)"><b>Strategy and consulting</b><span>We map your operations, find the high-value opportunities and give you a plan without the hype.</span></li>
+    </ul>
+  </section>
+
+  <section class="sec" data-build data-dur="2.4" data-title="How a job runs">
+    <h2 class="h2" data-b="type" data-w="1.4" data-log="copy.write(heading)">Checked before it ships.</h2>
+    <ol class="run">
+      <li class="chk" data-b="check" data-sync data-log="qa.pass(discover)"><i class="box"></i><div><h3>Discover</h3><p>We learn your workflow, data and goals.</p></div></li>
+      <li class="chk" data-b="check" data-log="qa.pass(prototype)"><i class="box"></i><div><h3>Prototype</h3><p>A proof of concept on your real data.</p></div></li>
+      <li class="chk" data-b="check" data-log="qa.pass(build)"><i class="box"></i><div><h3>Build</h3><p>The production system, integrated and tested.</p></div></li>
+      <li class="chk" data-b="check" data-log="qa.pass(deploy)"><i class="box"></i><div><h3>Deploy and support</h3><p>We launch, monitor and keep improving it.</p></div></li>
+    </ol>
+    <ul class="terms">
+      <li class="chk" data-b="check" data-w=".7"><i class="box"></i>Clear scope and measurable outcomes</li>
+      <li class="chk" data-b="check" data-w=".7"><i class="box"></i>Working prototypes before big commitments</li>
+      <li class="chk" data-b="check" data-w=".7"><i class="box"></i>Your data stays yours</li>
+      <li class="chk" data-b="check" data-w=".7" data-log="qa.pass(terms)"><i class="box"></i>Monitoring, testing and documentation included</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ai-talk" data-build data-dur="1.8" data-title="Talk">
+    <div class="stack">
+      <h2 class="h2" style="margin:0" data-b="type" data-w="1.4" data-log="copy.write(closing)">Tell us what slows you down.</h2>
+      <p class="lede" data-b="fade" data-sync>We will tell you where AI saves real hours or real money, and where it will not.</p>
+      <div class="actions">
+        <a class="btn" data-b="drag" style="--dx:200px;--dy:90px;--rot:5deg" href="mailto:contact@tjrenterprises.com" data-scroll="#quote" data-log="layout.place(button)">Talk AI with us</a>
+        <span class="mail" data-b="fade">contact@tjrenterprises.com</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="quote" id="quote">
+  <div class="sec">
+    <div class="grid2" style="align-items:start">
+      <div class="stack">
+        <h2 class="h2" style="margin:0">Get a quote</h2>
+        <p class="lede">Tell us what you need, for one shop or all three, and we will get back to you by email.</p>
+        <span class="mail">contact@tjrenterprises.com</span>
+      </div>
+      <form class="qf" id="quote-form" action="https://formspree.io/f/mlgvbprq" method="POST">
+        <label>First name<input type="text" name="fname" autocomplete="given-name" required></label>
+        <label>Last name<input type="text" name="lname" autocomplete="family-name" required></label>
+        <label class="full">Email<input type="email" name="email" autocomplete="email" required></label>
+        <label class="full">Service
+          <select name="service">
+            <option value="">Choose a service</option>
+            <optgroup label="Fabrication"><option>Metal fabrication</option><option>Custom signage</option><option>Automotive and truck accessories</option><option>Finishing and coating</option><option>Repair and restoration</option></optgroup>
+            <optgroup label="Design"><option>CAD design and drawings</option><option>Artistic and decorative design</option><option>Logo and vector art for cutting</option></optgroup>
+            <optgroup label="AI"><option>AI agents and automation</option><option>Machine learning and data</option><option>AI strategy and consulting</option></optgroup>
+          </select>
+        </label>
+        <label class="full">Project details<textarea name="message" required></textarea></label>
+        <button class="btn" type="submit">Send request</button>
+        <p class="qf-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+<footer class="foot">&copy; 2026 TJR Enterprises LLC. Fabrication, design and AI.</footer>
+
+
+<!-- overlays -->
+<canvas id="sparks" aria-hidden="true"></canvas>
+<div id="xh" aria-hidden="true"><i class="hx"></i><i class="vx"></i><b></b></div>
+<div id="sel" aria-hidden="true"><b class="w"></b><b class="h"></b><i></i><i></i><i></i><i></i></div>
+<div id="ruler" aria-hidden="true"><b></b></div>
+<div class="tool cursor" id="c-layout" aria-hidden="true"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M2 2L2 18L6.5 14L9.5 20.5L12 19.3L9 13L15 13Z" fill="currentColor" stroke="#fff" stroke-width="1.2"/></svg><span>layout</span></div>
+<div class="tool cursor" id="c-copy" aria-hidden="true"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M2 2L2 18L6.5 14L9.5 20.5L12 19.3L9 13L15 13Z" fill="currentColor" stroke="#fff" stroke-width="1.2"/></svg><span>copy</span></div>
+<div class="tool cursor" id="c-qa" aria-hidden="true"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M2 2L2 18L6.5 14L9.5 20.5L12 19.3L9 13L15 13Z" fill="currentColor" stroke="#fff" stroke-width="1.2"/></svg><span>qa</span></div>
+<div id="corner" aria-hidden="true"></div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur='home', claims={}, hots=[], logLines=[];
+
+/* ---------- collect views, sections, and each element's slice of its section's timeline ---------- */
+const V={};
+$$('.view').forEach(v=>{
+  const secs=$$('[data-build]',v).map(sec=>{
+    let t=0,last=0,end=0;
+    const items=$$('[data-b]',sec).map(el=>{
+      const w=+el.dataset.w||1, a=el.hasAttribute('data-sync')?last:t, b=a+w;
+      last=a; t=Math.max(t,a+w*.45); end=Math.max(end,b);
+      return {el,a,b,type:el.dataset.b,p:-1};
+    });
+    items.forEach(i=>{i.a/=end;i.b/=end});
+    return {sec,items,P:0,T:0,lastP:-1,dur:+sec.dataset.dur||1.6,title:sec.dataset.title||''};
+  });
+  V[v.dataset.view]={v,secs,mat:v.dataset.mat};
+});
+
+/* ---------- agent cursors: fly in when claimed, leave the screen when their work is done ---------- */
+const tools={};
+[['layout','#c-layout'],['copy','#c-copy'],['qa','#c-qa']].forEach(([n,s])=>{ tools[n]={el:$(s),x:0,y:0,tx:0,ty:0,on:false,seen:0,out:false}; });
+function claim(n,x,y){ if(motion&&tools[n]&&!claims[n]) claims[n]={x,y}; }
+function placeTools(now){
+  const vw=innerWidth;
+  for(const n in tools){
+    const t=tools[n], c=claims[n];
+    if(c){
+      if(!t.on){ t.x=c.x<vw/2?-90:vw+90; t.y=c.y+60; }
+      t.tx=c.x;t.ty=c.y;t.on=true;t.out=false;t.seen=now;
+    }else if(t.on&&!t.out&&now-t.seen>380){ t.out=true; t.tx=t.x<vw/2?-140:vw+140; t.ty=t.y-80; }
+    if(!t.on) continue;
+    const k=t.out?.09:.34; t.x+=(t.tx-t.x)*k; t.y+=(t.ty-t.y)*k;
+    if(t.out&&Math.abs(t.x-t.tx)<6){ t.on=false; t.el.style.opacity=0; continue; }
+    t.el.style.opacity=1; t.el.style.transform='translate('+t.x.toFixed(1)+'px,'+t.y.toFixed(1)+'px)';
+  }
+}
+function hideTools(){ for(const n in tools){tools[n].on=false;tools[n].el.style.opacity=0} }
+
+/* ---------- sparks: the only cutting tool on steel is the arc itself ---------- */
+const cv=$('#sparks'), cx=cv.getContext('2d'); let parts=[], dirty=false;
+function sizeCv(){ const d=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; cx.setTransform(d,0,0,d,0,0); }
+addEventListener('resize',sizeCv); sizeCv();
+function emit(x,y,n){ for(let i=0;i<n;i++) parts.push({x,y,vx:(Math.random()-.5)*300,vy:-30-Math.random()*260,l:0,m:.25+Math.random()*.5}); }
+function arc(x,y){ if(motion){ hots.push([x,y]); emit(x,y,3); } }
+function sparks(dt){
+  if(!parts.length&&!hots.length&&!dirty) return;
+  cx.clearRect(0,0,innerWidth,innerHeight); dirty=parts.length>0||hots.length>0;
+  cx.lineWidth=1.5; cx.lineCap='butt';
+  parts=parts.filter(q=>{
+    q.l+=dt; if(q.l>q.m) return false;
+    const ox=q.x, oy=q.y; q.vy+=1000*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
+    const k=1-q.l/q.m; cx.strokeStyle='rgb(255,'+Math.round(120+135*k)+','+Math.round(30+200*k*k)+')'; cx.globalAlpha=Math.min(1,k*2.2);
+    cx.beginPath(); cx.moveTo(ox,oy); cx.lineTo(q.x,q.y); cx.stroke(); return true;
+  });
+  cx.globalAlpha=1;
+  for(const h of hots){ cx.fillStyle='#FF7A1A'; cx.beginPath(); cx.arc(h[0],h[1],5,0,7); cx.fill(); cx.fillStyle='#fff'; cx.beginPath(); cx.arc(h[0],h[1],2.6,0,7); cx.fill(); }
+}
+
+/* ---------- the logo, redrawn from the original file as centre-line strokes ---------- */
+const LOGO=[['M188 797V406A271 271 0 0 1 730 406V797Z',16],['M275 268H645',14],['M459 275V758',18],
+  ['M238 346L258 302H418V742L400 757',14],['M680 346L660 302H500V742L518 757',14],
+  ['M285 385H362',14],['M322 392V600L265 672',13],['M357 415V625L292 700',13],
+  ['M592 700V452L660 385',13],['M627 700V472L688 410',13]];
+const CON=['M130 797H790','M188 100V840','M730 100V840','M459 90V840','M130 406H790','M150 135H770'];
+const SCAT=[[0,0,0],[60,-150,14],[-20,120,-30],[-150,-40,22],[150,60,-26],[-120,90,-40],[-170,10,30],[90,150,24],[160,-90,-22],[120,130,28]];
+function initMark(svg){
+  const mode=svg.dataset.mode, it={el:svg,groups:[]}; let h='';
+  svg.setAttribute('viewBox',svg.dataset.vb||(mode==='draw'?'120 80 680 790':mode==='cut'?'109 115 700 700':'170 115 580 700'));
+  const big=!!svg.dataset.vb;
+  if(mode==='draw'){
+    h+=CON.map(d=>'<path class="con g" d="'+d+'"/>').join('')+'<circle class="con g" cx="459" cy="406" r="271"/><path class="red g" d="M445 406H473M459 392V420"/><path class="red g" d="M188 828H730"/>'+(big?'<path class="red g" d="M768 135V797M758 145L778 125M758 807L778 787"/>':'');
+    h+='<g class="ink">'+LOGO.map(s=>'<g class="g"><path class="o1" d="'+s[0]+'" stroke-width="'+(s[1]+3.4)+'"/><path class="i1" d="'+s[0]+'" stroke-width="'+(s[1]-1.2)+'"/></g>').join('')+'</g>';
+    h+='<text x="610" y="190">R 271</text><text x="436" y="860">542</text>'+(big?'<text x="778" y="500">662</text><text x="474" y="398">CL</text>':'');
+  }else h+='<g class="ink">'+LOGO.map(s=>'<path class="g" d="'+s[0]+'" stroke-width="'+s[1]+'"/>').join('')+'</g>';
+  if(big&&mode==='place'){
+    h+='<g class="selg"><rect class="fr" x="170" y="117" width="578" height="698"/>'+[[170,117],[748,117],[170,815],[748,815],[459,815],[170,560],[748,560]].map(q=>'<rect x="'+(q[0]-7)+'" y="'+(q[1]-7)+'" width="14" height="14"/>').join('')+'<rect class="tg" x="170" y="826" width="236" height="30"/><text x="180" y="847">logo.svg  542 x 662</text></g>';
+  }
+  svg.innerHTML=h;
+  $$('.g',svg).forEach(g=>{ const els=g.tagName==='g'?$$('path',g):[g]; it.groups.push({els,L:els[0].getTotalLength()}); });
+  it.total=it.groups.reduce((a,g)=>a+g.L,0);
+  if(mode==='place'){ it.ctr=it.groups.map(g=>{const b=g.els[0].getBBox();return [b.x+b.width/2,b.y+b.height/2]}); if(big) it.bot=it.groups.map(g=>{const b=g.els[0].getBBox();return b.y+b.height-26}); }
+  return it;
+}
+function seq(it,p){
+  let acc=0, pt=null; const d=p*it.total;
+  for(const g of it.groups){
+    const l=clamp((d-acc)/g.L);
+    for(const e of g.els){ e.style.strokeDasharray=g.L+' '+(g.L+40); e.style.strokeDashoffset=g.L*(1-l); e.style.visibility=l>0?'visible':'hidden'; }
+    if(l>0&&l<1){ const e=g.els[0], q=e.getPointAtLength(g.L*l), m=e.getScreenCTM(); if(m) pt={x:q.x*m.a+q.y*m.c+m.e,y:q.x*m.b+q.y*m.d+m.f}; }
+    acc+=g.L;
+  }
+  return pt;
+}
+$$('.mark[data-static]').forEach(initMark);
+
+/* ---------- typed text keeps its final layout: shown part + caret + hidden remainder ---------- */
+function initType(it){
+  const el=it.el; it.full=el.textContent.trim().replace(/\s+/g,' '); el.textContent='';
+  const mk=(tag,c)=>{const n=document.createElement(tag);n.className=c;el.appendChild(n);return n};
+  it.t=mk('span','t'); it.c=mk('i','caret'); it.r=mk('span','r');
+  if(it.type==='fix'){ const f=mk('span','flag'); f.textContent='qa: too much hype, rewriting'; }
+  it.ready=true;
+}
+const setType=(it,a,b)=>{ if(it.t.textContent!==a||it.r.textContent!==b){it.t.textContent=a;it.r.textContent=b} };
+const atCaret=(it,ag)=>{ const r=it.c.getBoundingClientRect(); claim(ag,r.left+3,r.bottom-3); };
+
+/* ---------- home landing: three bands share one logo; a point only counts inside its own band ---------- */
+const split=$('.split'); let bnd=[33.33,66.67], bt=[33.33,66.67], nudge=null;
+function bandAt(y){ const r=split.getBoundingClientRect(), v=(y-r.top)/r.height*100; return v<bnd[0]?0:v<bnd[1]?1:2; }
+const inBand=(el,y)=>{ const l=el.closest('.layer'); return !l||+l.dataset.k===bandAt(y); };
+function over(e){ if(e.pointerType==='mouse'&&!fine) return; const k=bandAt(e.clientY); bt=k===0?[46,73]:k===1?[27,73]:[27,54]; }
+split.addEventListener('pointermove',over); split.addEventListener('pointerdown',over);
+split.addEventListener('pointerleave',()=>bt=[33.33,66.67]);
+function splitTick(now){
+  for(let k=0;k<2;k++){ bnd[k]=motion?bnd[k]+(bt[k]-bnd[k])*.12:bt[k]; }
+  split.style.setProperty('--b1',bnd[0].toFixed(2)+'%'); split.style.setProperty('--b2',bnd[1].toFixed(2)+'%');
+  if(!nudge) return;
+  const it=nudge.it, i=nudge.i, t=(now-nudge.t0)/1500, g=it.groups[i].els[0], c=it.ctr[i];
+  if(t>=1||!motion){ g.setAttribute('transform','translate(0 0)'); const a=$('#agentline .t'); if(a&&t>=1) a.textContent='qa.recheck(part '+i+' of 10) ok'; nudge=null; return; }
+  const k=Math.sin(Math.PI*clamp((t-.15)/.7)), dx=nudge.dx*k, dy=30*k, m=it.el.getScreenCTM();
+  g.setAttribute('transform','translate('+dx.toFixed(1)+' '+dy.toFixed(1)+') rotate('+(nudge.dx/5*k).toFixed(1)+' '+c[0]+' '+c[1]+')');
+  if(m){ const y=(it.bot[i]+dy)*m.d+m.f; if(bandAt(y)===2) claim('layout',(c[0]+dx)*m.a+m.e,y); }
+}
+setInterval(()=>{ /* every few seconds the layout cursor comes back, lifts one part of the logo and reseats it */
+  if(!motion||document.hidden||cur!=='home'||nudge||scrollY>innerHeight*.5) return;
+  const s=V.home.secs[0], it=s.items.find(i=>i.type==='mark'&&i.el.dataset.mode==='place');
+  if(s.P<1||!it||!it.ready) return;
+  const pick=[2,3,4,6,7,8,9], i=pick[Math.floor(Math.random()*pick.length)];
+  nudge={it,i,t0:performance.now(),dx:(Math.random()<.5?-1:1)*(18+Math.random()*16)};
+},5200);
+
+/* ---------- per-type handlers ---------- */
+const act=p=>p>0&&p<1;
+const H={
+  draw(it){
+    if(it.ready) return; const el=it.el, tx=el.textContent; el.textContent=''; el.classList.add('sk-ln');
+    const mk=(c,t)=>{const n=document.createElement('span');n.className=c;if(t){n.textContent=t}el.appendChild(n);return n};
+    mk('gl').setAttribute('aria-hidden','true'); const o=mk('o',tx); o.dataset.text=tx; o.setAttribute('aria-hidden','true'); mk('f',tx); it.ready=true;
+  },
+  dim(it,p){ const t=$(it.el.dataset.for), w=t?t.getBoundingClientRect().width:0; $('b',it.el).textContent=Math.round(w*p)+' px'; },
+  sketch(it,p){
+    if(!it.ready){ it.groups=$$('.s',it.el).map(e=>({els:[e],L:e.getTotalLength()})); it.total=it.groups.reduce((a,g)=>a+g.L,0); it.ready=true; }
+    seq(it,clamp(p/.85));
+  },
+  cut(it,p){ if(act(p)){const r=it.el.getBoundingClientRect(); if(r.width) arc(r.left+r.width*p,r.top+r.height*(.5+.34*Math.sin(p*40)))} },
+  weld(it,p){
+    if(!act(p)) return; const r=it.el.getBoundingClientRect(); if(!r.width&&!r.height) return;
+    it.el.classList.contains('v')?arc(r.left+r.width/2,r.top+r.height*p):arc(r.left+r.width*p,r.top+r.height/2);
+  },
+  drag(it,p){ if(act(p)){const r=it.el.getBoundingClientRect(); claim('layout',r.left+Math.min(44,r.width*.3),r.top+Math.min(20,r.height*.5))} },
+  check(it,p){ if(act(p)){const r=$('.box',it.el).getBoundingClientRect(); claim('qa',r.left+10,r.top+10)} },
+  type(it,p){
+    if(!it.ready) initType(it);
+    const n=Math.round(it.full.length*p); setType(it,it.full.slice(0,n),it.full.slice(n));
+    const ag=it.el.dataset.agent||'copy'; if(act(p)&&ag!=='you') atCaret(it,ag);
+  },
+  fix(it,p){
+    if(!it.ready) initType(it);
+    const hy=it.el.dataset.hype, el=it.el;
+    el.classList.toggle('is-sel',p>=.34&&p<.52); el.classList.toggle('is-flag',p>=.3&&p<.6);
+    if(p<.3){ const n=Math.round(hy.length*p/.3); setType(it,hy.slice(0,n),hy.slice(n)); if(p>0) atCaret(it,'copy'); }
+    else if(p<.52){ setType(it,hy,''); const r=it.t.getBoundingClientRect(); claim('qa',r.left+r.width*clamp((p-.3)/.2),r.bottom-8); }
+    else if(p<.58){ setType(it,'',it.full); }
+    else{ const n=Math.round(it.full.length*(p-.58)/.42); setType(it,it.full.slice(0,n),it.full.slice(n)); if(p<1) atCaret(it,'qa'); }
+  },
+  mark(it,p){
+    if(!it.ready){ Object.assign(it,initMark(it.el)); it.ready=true; }
+    const mode=it.el.dataset.mode;
+    if(mode!=='place'){ const pt=seq(it,p); if(pt&&act(p)&&mode==='cut'&&inBand(it.el,pt.y)) arc(pt.x,pt.y); return; }
+    const n=it.groups.length, m=it.el.getScreenCTM();
+    it.groups.forEach((g,i)=>{
+      const l=clamp((p-i*.76/(n-1))/.24), e=ease(l), s=SCAT[i], c=it.ctr[i], dx=s[0]*(1-e), dy=s[1]*(1-e);
+      g.els[0].setAttribute('transform','translate('+dx.toFixed(1)+' '+dy.toFixed(1)+') rotate('+(s[2]*(1-e)).toFixed(1)+' '+c[0]+' '+c[1]+')');
+      if(i&&l>0&&l<1&&m){ const y=((it.bot?it.bot[i]:c[1])+dy)*m.d+m.f; if(inBand(it.el,y)) claim('layout',(c[0]+dx)*m.a+m.e,y); }
+    });
+  }
+};
+
+function apply(it,s){
+  const p=clamp((s.P-it.a)/(it.b-it.a)); if(p===it.p) return;
+  const was=it.p, el=it.el; it.p=p;
+  el.style.setProperty('--p',p.toFixed(4)); el.style.setProperty('--e',ease(p).toFixed(4));
+  el.classList.toggle('is-active',p>0&&p<1); el.classList.toggle('is-done',p>=1);
+  const h=H[it.type]; if(h) h(it,p);
+  if(p>=1&&was>=0&&was<1&&motion&&el.dataset.log) log(el.dataset.log);
+}
+function log(l){ logLines.push(l); if(logLines.length>6) logLines.shift(); }
+
+/* ---------- corner widget ---------- */
+const cornerEl=$('#corner'); let cornerHtml='';
+function corner(vh){
+  const secs=V[cur].secs; let h='';
+  if(cur==='design'){
+    let i=0; secs.forEach((s,k)=>{ if(s.sec.getBoundingClientRect().top<vh*.55) i=k; });
+    h='<div class="tb"><span>TJR Enterprises</span><span>Sheet '+(i+1)+' of '+secs.length+'</span><span class="w">'+secs[i].title+'</span><span>Scale 1:1</span><span>Rev C</span></div>';
+  }else if(cur==='fabrication'){
+    h='<div class="jt"><b>Job traveler</b>'+secs.map(s=>'<div><span>'+(s.P>=1?'[x]':s.P>0?'[/]':'[ ]')+'</span>'+s.title+'</div>').join('')+'</div>';
+  }else if(cur==='ai'&&logLines.length){
+    h='<div class="lg">'+logLines.map(l=>'<div>'+l+' <i>ok</i></div>').join('')+'</div>';
+  }
+  if(h!==cornerHtml){ cornerEl.innerHTML=h; cornerHtml=h; }
+}
+
+/* ---------- life after the build: pointer and scroll ---------- */
+const xh=$('#xh'), sel=$('#sel'), ruler=$('#ruler');
+let px=-1, py=-1, region=null, hov=null, lastSpark=[0,0], visit=null;
+const HOV='.h1,.h2,.row,.sk,.mark,.btn,.rows li,.shot,.chk,.brief,.svc,.hands h3,.lede';
+function matOf(el){ return el.classList.contains('mat-steel')?'steel':el.classList.contains('mat-paper')?'paper':el.classList.contains('mat-board')?'board':'plain'; }
+function pointer(e){
+  px=e.clientX; py=e.clientY;
+  const t=e.target&&e.target.closest?e.target:null; if(!t) return;
+  region=t.closest('.band,.layer,body'); if(!region) return;
+  const mat=matOf(region), inNav=t.closest('.nav');
+  if(mat==='steel'&&motion&&!inNav&&t.closest('.weld,.ln,.disc,.stage,.op,.stamp li,.tile,.layer .nm,.layer .mark')){
+    if(Math.hypot(px-lastSpark[0],py-lastSpark[1])>22){ lastSpark=[px,py]; emit(px,py,2); }
+  }
+  const h=(mat==='paper'||mat==='board')&&!inNav?t.closest(HOV):null;
+  hov=h&&!h.classList.contains('is-active')&&!h.matches('.layer .mark')?h:null;
+}
+function life(now){
+  if(fine){
+    const mat=region?matOf(region):'plain', rr=region&&region!==document.body?region.getBoundingClientRect():null;
+    /* board: dots near the pointer wake up */
+    if(mat==='board'){ const b=region.getBoundingClientRect(); region.style.setProperty('--mx',(px-b.left)+'px'); region.style.setProperty('--my',(py-b.top)+'px'); }
+    /* paper: drafting crosshair with live coordinates */
+    if(mat==='paper'&&px>=0&&motion){
+      xh.style.display='block';
+      let ct=rr?rr.top:54, cb=rr?rr.bottom:innerHeight; if(rr&&region.classList.contains('layer')){ const k=+region.dataset.k; ct=rr.top+rr.height*(k?bnd[k-1]:0)/100; cb=rr.top+rr.height*(k<2?bnd[k]:100)/100; }
+      xh.style.clipPath='inset('+Math.max(0,ct)+'px 0 '+Math.max(0,innerHeight-cb)+'px 0)';
+      xh.children[0].style.top=py+'px'; xh.children[1].style.left=px+'px';
+      const b=xh.children[2]; b.style.left=px+'px'; b.style.top=py+'px'; b.textContent='X '+Math.round(px)+'  Y '+Math.round(py+scrollY);
+    }else xh.style.display='none';
+    /* hover: paper measures the element, board selects it */
+    if(hov&&hov.isConnected&&(mat==='paper'||mat==='board')){
+      const r=hov.getBoundingClientRect(); sel.className=mat; sel.style.display='block';
+      sel.style.transform='translate('+r.left+'px,'+r.top+'px)'; sel.style.width=r.width+'px'; sel.style.height=r.height+'px';
+      const w=Math.round(r.width), h=Math.round(r.height);
+      sel.children[0].textContent=mat==='board'?(hov.tagName.toLowerCase()+'  '+w+' x '+h):w; sel.children[1].textContent=h;
+    }else sel.style.display='none';
+  }
+  /* design: scale ruler rides the scroll */
+  if(cur==='design'){ ruler.style.display='block'; ruler.style.backgroundPositionY=(-scrollY)+'px,'+(-scrollY)+'px,0px'; ruler.firstChild.textContent=Math.round(scrollY); }
+  else ruler.style.display='none';
+  /* ai: every so often qa drops back in to re-check something */
+  if(visit){
+    const t=(now-visit.t0)/1000, r=visit.el.getBoundingClientRect();
+    if(t<1.1) claim('qa',r.left+24,r.top+18);
+    if(t>.7&&!visit.done){ visit.done=true; visit.el.classList.add('ping'); log('qa.recheck('+visit.name+')'); }
+    if(t>1.5){ visit.el.classList.remove('ping'); visit=null; }
+  }
+}
+if(fine){ addEventListener('pointermove',pointer,{passive:true}); document.documentElement.addEventListener('pointerleave',()=>{px=-1;hov=null;region=null}); }
+setInterval(()=>{ /* sketches boil a little, like a line being gone over again */
+  if(motion&&!document.hidden) $('#boil-t').setAttribute('seed',2+Math.floor(Math.random()*40));
+},420);
+setInterval(()=>{
+  if(!motion||document.hidden||cur!=='ai'||visit) return;
+  const c=$$('.rows li.is-done,.chk.is-done',V.ai.v).filter(e=>{const r=e.getBoundingClientRect();return r.top>80&&r.bottom<innerHeight-40});
+  if(c.length&&V.ai.secs.every(s=>s.P===0||s.P>=1)){ const el=c[Math.floor(Math.random()*c.length)]; visit={el,t0:performance.now(),name:($('b,h3',el)||el).textContent.trim().toLowerCase().slice(0,22)}; }
+},6500);
+/* welds glow again each time they scroll back into view */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ e.target.classList.toggle('hot',e.isIntersecting&&e.target.classList.contains('is-done')&&motion); }),{threshold:.6});
+$$('.weld').forEach(w=>io.observe(w));
+
+/* ---------- main loop: scroll sets a target, progress chases it at a capped speed, and never rewinds ---------- */
+let prev=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-prev)/1000); prev=now; claims={}; hots=[];
+  const vh=innerHeight; let gate=true;
+  for(const s of V[cur].secs){
+    if(motion){
+      const r=s.sec.getBoundingClientRect();
+      s.T=Math.max(s.T,clamp((vh*.9-r.top)/Math.min(r.height,vh*.6)));
+      if(r.bottom<vh*.2) s.P=s.T=1; else if(gate) s.P=Math.min(s.T,s.P+dt/s.dur);
+      gate=s.P>=1;
+    }else s.P=s.T=1;
+    if(s.P!==s.lastP){ s.lastP=s.P; s.sec.classList.toggle('is-built',s.P>=1); for(const it of s.items) apply(it,s); }
+  }
+  if(cur==='home') splitTick(now);
+  life(now); placeTools(now); sparks(dt); corner(vh);
+}
+function loop(now){ tick(now); requestAnimationFrame(loop); }
+
+function reset(name){
+  V[name].secs.forEach(s=>{ s.P=0;s.T=0;s.lastP=-1; s.sec.classList.remove('is-built'); s.items.forEach(i=>i.p=-1); });
+  logLines=[]; nudge=null; hideTools(); parts=[]; if(visit) visit.el.classList.remove('ping'); visit=null; hov=null;
+}
+function go(){
+  const h=location.hash.slice(1); cur=V[h]?h:'home';
+  document.body.className='mat-'+V[cur].mat; region=null;
+  for(const n in V) V[n].v.classList.toggle('on',n===cur);
+  $$('.nav li a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  reset(cur); scrollTo(0,0); prev=performance.now(); tick(prev);
+}
+addEventListener('hashchange',go);
+$('#motion').addEventListener('click',e=>{
+  motion=!motion; e.currentTarget.textContent=motion?'Motion on':'Motion off'; e.currentTarget.setAttribute('aria-pressed',motion);
+  if(motion){ reset(cur); scrollTo({top:0,behavior:'auto'}); } else hideTools();
+});
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-scroll]'); if(b){ const t=$(b.dataset.scroll); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); } } });
+
+const qf=$('#quote-form');
+qf.addEventListener('submit',async e=>{
+  e.preventDefault(); const m=$('.qf-msg',qf), b=$('button',qf); b.disabled=true; m.textContent='Sending.';
+  try{ const r=await fetch(qf.action,{method:'POST',body:new FormData(qf),headers:{Accept:'application/json'}}); if(!r.ok) throw 0; qf.reset(); m.textContent='Thanks. Your request is in and we will reply by email.'; }
+  catch(_){ m.textContent='That did not send. Please email contact@tjrenterprises.com instead.'; }
+  b.disabled=false;
+});
+if(!motion){ $('#motion').textContent='Motion off'; $('#motion').setAttribute('aria-pressed','false'); }
+go(); requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
