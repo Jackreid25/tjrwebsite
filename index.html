@@ -314,6 +314,16 @@ ul,ol{padding:0;list-style:none}
 .tile.photo .lamp{background:none}
 .tile.photo span{background:#000;padding:.4rem .6rem}
 @media (max-width:760px){.qf{grid-template-columns:minmax(0,1fr)}}
+/* real project images */
+.shot.pic{margin:0;padding:0;overflow:hidden;border:1.5px solid var(--ink);background-color:#202124}
+.shot.pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.shot.pic.fit{background-color:#fff}.shot.pic.fit img{object-fit:contain;object-position:center}
+.proof{margin:2rem 0 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.5rem);align-items:center}
+.proof img{display:block;width:100%;height:auto;border:1.5px solid #49E0FF}
+.proof figcaption{font-size:1.08rem;line-height:1.45;color:var(--mute)}
+.proof figcaption b{display:block;margin-bottom:.5rem;font:900 1.9rem/1 var(--display);text-transform:uppercase;color:var(--ink)}
+@media (min-width:761px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.proof{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="mat-plain">
@@ -387,7 +397,7 @@ ul,ol{padding:0;list-style:none}
           <ul class="svc" data-b="plate" data-w=".6" style="align-self:stretch;max-width:30rem"><li>Metal fabrication</li><li>Custom signage</li><li>Automotive and truck accessories</li><li>Finishing and coating</li><li>Repair and restoration</li></ul>
           <a class="btn" data-b="coat" data-w=".8" href="#fabrication">See Fabrication</a>
         </div>
-        <div class="tile" data-b="plate" data-sync data-w="1"><i class="lamp"></i><span><b>Shop work</b>Photo to come</span></div>
+        <div class="tile photo" data-b="plate" data-sync data-w="1" style="background-image:url(img/fab-grill-guard-lightbar.jpg)" role="img" aria-label="Custom grill guard with a light bar on a pickup"><i class="lamp"></i><span><b>Custom grill guard</b></span></div>
       </div>
     </section>
   </div>
@@ -402,7 +412,7 @@ ul,ol{padding:0;list-style:none}
           <ul class="svc" data-b="write" data-w=".6" style="align-self:stretch;max-width:30rem"><li>3D CAD modeling</li><li>Technical drawings</li><li>Artistic and decorative design</li><li>Cut-ready vector art</li><li>Renders and visualization</li></ul>
           <a class="btn" data-b="write" data-w=".5" href="#design">See Design</a>
         </div>
-        <div class="shot ph" data-b="write" data-sync data-w="1.2">Image to come:<br>a shop drawing</div>
+        <figure class="shot pic fit" data-b="write" data-sync data-w="1.2"><img src="img/design-pylon-sign-drawing.png" alt="Front view drawing of a nine foot wide pylon sign with four tenant panels" loading="lazy"></figure>
       </div>
     </section>
   </div>
@@ -417,7 +427,7 @@ ul,ol{padding:0;list-style:none}
           <ul class="svc" data-b="drag" data-w="1" style="--dx:-120px;--dy:140px;--rot:-3deg;align-self:stretch;max-width:30rem"><li>Custom AI agents</li><li>Workflow automation</li><li>Machine learning and forecasting</li><li>Data pipelines</li><li>Strategy and consulting</li></ul>
           <a class="btn" data-b="drag" data-w=".8" style="--dx:240px;--dy:80px;--rot:6deg" href="#ai">See AI</a>
         </div>
-        <div class="shot ph" data-b="drag" data-sync data-w="1.2" style="--dx:160px;--dy:-120px;--rot:-5deg">Image to come:<br>an agent at work</div>
+        <figure class="shot pic" data-b="drag" data-sync data-w="1.2" style="--dx:160px;--dy:-120px;--rot:-5deg"><img src="img/ai-agent-chat.webp" alt="A TJR-built agent answering which department costs the most, with a chart and table. Sample data." loading="lazy"></figure>
       </div>
     </section>
   </div>
@@ -468,7 +478,10 @@ ul,ol{padding:0;list-style:none}
     <div class="tiles">
       <div class="tile photo" data-b="plate" style="background-image:url(img/pylon-sign.jpg)" role="img" aria-label="Pylon sign built by TJR Enterprises"><i class="lamp"></i><span><b>Pylon sign</b></span></div>
       <div class="tile photo" data-b="plate" style="background-image:url(IMG_4380.jpg)" role="img" aria-label="Backlit round TJR Enterprises sign"><i class="lamp"></i><span><b>Backlit shop sign</b></span></div>
-      <div class="tile" data-b="plate"><i class="lamp"></i><span><b>Grill guard</b>Photo to come</span></div>
+      <div class="tile photo" data-b="plate" style="background-image:url(img/fab-logo-cut.jpg)" role="img" aria-label="TJR logo cut from metal plate"><i class="lamp"></i><span><b>Logo cut from plate</b></span></div>
+      <div class="tile photo" data-b="plate" style="background-image:url(img/fab-grill-guard-welded.jpg)" role="img" aria-label="Grill guard welded from tube and cut plate, before coating"><i class="lamp"></i><span><b>Grill guard, welded</b></span></div>
+      <div class="tile photo" data-b="plate" style="background-image:url(img/fab-grill-guard-coated.jpg)" role="img" aria-label="Grill guard parts hanging after black powder coat"><i class="lamp"></i><span><b>Powder coated</b></span></div>
+      <div class="tile photo" data-b="plate" style="background-image:url(img/fab-grill-guard-installed.jpg)" role="img" aria-label="Finished grill guard installed on a pickup"><i class="lamp"></i><span><b>Installed</b></span></div>
     </div>
     <ul class="stamp">
       <li data-b="plate" data-w=".5">Metal fabrication</li>
@@ -589,7 +602,7 @@ ul,ol{padding:0;list-style:none}
           <button type="button" class="btn ghost" data-b="drag" data-w=".8" style="--dx:-160px;--dy:150px;--rot:-6deg" data-scroll="#ai-talk" data-log="layout.place(button)">Talk AI with us</button>
         </div>
       </div>
-      <div class="shot ph" data-b="drag" data-w="1.4" style="--dx:220px;--dy:-140px;--rot:-5deg" data-log="layout.place(screenshot)">Image to come:<br>a TJR-built agent at work</div>
+      <figure class="shot pic" data-b="drag" data-w="1.4" style="--dx:220px;--dy:-140px;--rot:-5deg" data-log="layout.place(screenshot)"><img src="img/ai-agent-dashboard.webp" alt="Dashboard written by a TJR-built agent: spend by room and by department. Sample data."></figure>
     </div>
   </section>
 
@@ -603,6 +616,10 @@ ul,ol{padding:0;list-style:none}
       <li data-b="drag" style="--dx:-70px;--dy:90px;--rot:2deg" data-log="layout.sort(row 5)"><b>AI-assisted design</b><span>Generative concepts that feed straight into our design and fabrication work.</span></li>
       <li data-b="drag" style="--dx:90px;--dy:-220px;--rot:-2deg" data-log="layout.sort(row 6)"><b>Strategy and consulting</b><span>We map your operations, find the high-value opportunities and give you a plan without the hype.</span></li>
     </ul>
+    <figure class="proof" data-b="drag" style="--dx:140px;--dy:120px;--rot:3deg" data-log="layout.place(client work)">
+      <img src="img/ai-agent-chat.webp" alt="The agent answers a cost question with a ranked chart, a table and a link to how the figure was calculated. Sample data." loading="lazy">
+      <figcaption><b>Client work: a data agent</b>Staff ask a plain question and get the answer, the chart behind it and a link showing how each figure was calculated. It also writes dashboards like the one at the top of this page. Screens show sample data.</figcaption>
+    </figure>
   </section>
 
   <section class="sec" data-build data-dur="2.4" data-title="How a job runs">
