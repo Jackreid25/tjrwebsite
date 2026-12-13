@@ -324,6 +324,8 @@ ul,ol{padding:0;list-style:none}
 .proof figcaption b{display:block;margin-bottom:.5rem;font:900 1.9rem/1 var(--display);text-transform:uppercase;color:var(--ink)}
 @media (min-width:761px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.proof{grid-template-columns:minmax(0,1fr)}}
+.real{margin:0;width:100%;border:1.5px solid var(--ink);background:#fff}
+.real img{display:block;width:100%;aspect-ratio:600/380;object-fit:contain}
 </style>
 </head>
 <body class="mat-plain">
@@ -543,33 +545,14 @@ ul,ol{padding:0;list-style:none}
     <h2 class="h2"><span class="ln" data-b="draw" data-w="1.2">Ruled.</span><span class="ln" data-b="draw" data-w="1.2">And freehand.</span></h2>
     <div class="hands">
       <div class="stack">
-        <svg class="sk" data-b="sketch" data-w="2.6" data-sync viewBox="0 0 600 380" role="img" aria-label="Dimensioned bracket drawing">
-          <path class="s c" d="M30 300H590"/><path class="s c" d="M120 20V360"/><path class="s c" d="M30 120H330"/><path class="s c" d="M200 60V330"/><path class="s c" d="M150 240H560"/><path class="s c" d="M440 190V350"/>
-          <path class="s" d="M120 312V108"/><path class="s" d="M108 120H212"/><path class="s" d="M200 108V252"/><path class="s" d="M188 240H452"/><path class="s" d="M440 228V312"/><path class="s" d="M452 300H108"/>
-          <circle class="s" cx="160" cy="160" r="18"/><circle class="s" cx="395" cy="270" r="13"/>
-          <path class="s c" d="M128 160H192"/><path class="s c" d="M160 128V192"/><path class="s c" d="M372 270H418"/><path class="s c" d="M395 247V293"/>
-          <path class="s r" d="M120 345H440"/><path class="s r" d="M112 353L128 337"/><path class="s r" d="M432 353L448 337"/>
-          <path class="s r" d="M80 120V300"/><path class="s r" d="M72 128L88 112"/><path class="s r" d="M72 308L88 292"/>
-          <g class="hatch"><path d="M124 296L196 124M150 296L198 180M180 296L204 244M230 296L250 244M290 296L310 244M350 296L370 244" stroke="#0C0E10" stroke-width="1" fill="none"/></g>
-          <text x="258" y="366">320</text><text x="40" y="216">180</text><text x="412" y="232">2 x dia 26</text>
-        </svg>
-        <p class="note" data-b="write" data-w=".4">Drawing to come. Engineering design.</p>
+        <figure class="real" data-b="write" data-w="1.6" data-sync><img src="img/design-pylon-sign-views.png" alt="Pylon sign drawn to scale: front view with a nine foot width dimension, beside a 3D render" loading="lazy"></figure>
+        <p class="note" data-b="write" data-w=".4">Pylon sign, front view and 3D render. Engineering design.</p>
         <h3 data-b="write" data-w=".5">When it has to fit, function and hold.</h3>
         <ul data-b="write" data-w=".7"><li>Tolerance-aware parametric models</li><li>Flat patterns and bend allowances for sheet metal</li><li>Assembly checks before any metal is cut</li></ul>
       </div>
       <div class="stack">
-        <svg class="sk" data-b="sketch" data-w="2.6" data-sync viewBox="0 0 600 380" role="img" aria-label="Freehand sketch of a decorative gate scroll">
-          <path class="s c" d="M20 330H580"/><path class="s c" d="M300 20V360"/><path class="s c" d="M20 50H580"/><path class="s c" d="M64 20V360"/><path class="s c" d="M538 20V360"/>
-          <path class="s" d="M62 338C58 220 66 120 68 40"/><path class="s" d="M540 340C544 230 536 130 536 40"/>
-          <path class="s" d="M56 52C200 40 400 58 546 46"/><path class="s" d="M54 330C210 338 390 324 548 330"/>
-          <path class="s" d="M300 328C296 250 230 240 226 180C222 120 300 96 340 140C372 176 340 226 300 214C270 205 266 166 294 160"/>
-          <path class="s" d="M300 328C306 262 380 268 420 222C452 184 430 130 392 128"/>
-          <path class="s" d="M300 328C290 280 200 300 160 250C130 212 150 160 190 150"/>
-          <path class="s r" d="M360 92C400 70 450 76 478 104"/>
-          <g class="hatch"><path d="M250 150L290 130M246 172L300 142M252 196L318 158M270 210L330 176" stroke="#0C0E10" stroke-width="1" fill="none"/></g>
-          <text x="372" y="70">open this curve up?</text>
-        </svg>
-        <p class="note" data-b="write" data-w=".4">Sample sketch. Artistic design.</p>
+        <figure class="real" data-b="write" data-w="1.6" data-sync><img src="img/design-dragon-cut-path.png" alt="Dragon face artwork laid out as a cut path on a measured grid" loading="lazy"></figure>
+        <p class="note" data-b="write" data-w=".4">Dragon artwork as a cut path. Artistic design.</p>
         <h3 data-b="write" data-w=".5">When it has to make people stop and look.</h3>
         <ul data-b="write" data-w=".7"><li>Concept sketches and design revisions</li><li>Lettering, logo and illustration work</li><li>Layered and dimensional compositions</li></ul>
       </div>
